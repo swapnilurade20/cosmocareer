@@ -15,7 +15,7 @@ export async function GET() {
     ]);
     if (error) throw error;
     if (countError) throw countError;
-    return NextResponse.json({ notifications: notifications ?? [], unread: count ?? 0 });
+    return NextResponse.json({notifications:(notifications??[]).map(n=>({_id:n.id,title:n.title,message:n.message,href:n.href,category:n.category,readAt:n.read_at,createdAt:n.created_at})),unread:count??0});
   } catch (error) {
     console.error("Notifications GET failed:", error);
     return NextResponse.json({ error: "Unable to load notifications." }, { status: 503 });
