@@ -1,4 +1,60 @@
-import {NextRequest,NextResponse} from "next/server";
-import {connectDB} from "@/lib/db";import Service from "@/models/Service";import ServiceOrder from "@/models/ServiceOrder";import {readSession,SESSION_COOKIE} from "@/lib/session";import User from "@/models/User";import {notifyUser} from "@/lib/notify";
-export async function GET(){await connectDB();const services=await Service.find({isPublished:true}).sort({category:1,name:1}).lean();return NextResponse.json({services})}
-export async function POST(req:NextRequest){const token=req.cookies.get(SESSION_COOKIE)?.value;const session=token?await readSession(token):null;if(!session)return NextResponse.json({error:"Sign in to request a service."},{status:401});await connectDB();const user=await User.findById(session.userId);if(!user||!user.isActive)return NextResponse.json({error:"Account unavailable."},{status:403});const body=await req.json().catch(()=>({}));const serviceId=String(body.serviceId||"");if(!/^[a-f\d]{24}$/i.test(serviceId))return NextResponse.json({error:"Choose a valid service."},{status:400});const service=await Service.findOne({_id:serviceId,isPublished:true}).lean();if(!service)return NextResponse.json({error:"This service is not available."},{status:404});const brief=String(body.brief||"").trim(),phone=String(body.phone||user.phone||"").trim();if(brief.length<20||brief.length>5000||!phone||phone.length>20)return NextResponse.json({error:"Add a project brief (at least 20 characters) and a valid phone number."},{status:400});const referenceUrls=Array.isArray(body.referenceUrls)?body.referenceUrls.slice(0,8).map((v:unknown)=>String(v).trim()).filter((v:string)=>/^https?:\/\//i.test(v)).map((v:string)=>v.slice(0,500)):[];const deadline=body.requestedDeadline?new Date(body.requestedDeadline):undefined;if(deadline&&Number.isNaN(deadline.getTime()))return NextResponse.json({error:"Invalid requested deadline."},{status:400});const order=await ServiceOrder.create({serviceId:service._id,serviceName:service.name,customerId:user._id,customerName:user.name,customerEmail:user.email,customerPhone:phone,brief,referenceUrls,requestedDeadline:deadline,totalAmount:service.price,advanceRequired:service.advanceAmount});await notifyUser({userId:user._id,title:"Service request received",message:"Your request for "+service.name+" has been received. Our team will review it and contact you.",href:"/service-orders",category:"general",email:true});return NextResponse.json({order},{status:201})}
+import { NextRequest, NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCurrentProfile } from "@/lib/supabase/profile";
+import { getSupabaseAdmin } from "@/lib/supabase-auth";
+
+export async function GET() {
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data, error } = await supabase
+      .from("services")
+      .select("*")
+      .eq("is_published", true)
+      .order("category", { ascending: true });
+    if (error) throw error;
+    return NextResponse.json({ services: data ?? [] });
+  } catch (error) {
+    console.error("Supabase services catalogue failed:", error);
+    return NextResponse.json({ error: "Services are temporarily unavailable." }, { status: 503 });
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const supabase = await createSupabaseServerClient();
+    const profile = await getCurrentProfile();
+    if (!profile) return NextResponse.json({ error: "Sign in to request a service." }, { status: 401 });
+
+    const body = await req.json().catch(() => ({}));
+    const serviceId = typeof body.serviceId === "string" ? body.serviceId : "";
+    const brief = typeof body.brief === "string" ? body.brief.trim() : "";
+    const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+    if (!serviceId || brief.length < 20 || brief.length > 5000 || !phone || phone.length > 20) {
+      return NextResponse.json({ error: "Choose a service, add a project brief (at least 20 characters), and provide a phone number." }, { status: 400 });
+    }
+
+    const { data: service, error: serviceError } = await supabase
+      .from("services").select("*").eq("id", serviceId).eq("is_published", true).maybeSingle();
+    if (serviceError || !service) return NextResponse.json({ error: "This service is not available." }, { status: 404 });
+
+    // Use the server-only service key for the write; never expose it to the browser.
+    // RLS still governs normal user reads. This endpoint derives customer identity from Auth.
+    const admin = getSupabaseAdmin();
+    const { data: order, error } = await admin.from("service_orders").insert({
+      service_id: service.id,
+      customer_id: profile.id,
+      brief,
+      customer_phone: phone,
+      status: "pending",
+    }).select("*").single();
+
+    if (error) {
+      console.error("Service order insert failed:", error);
+      return NextResponse.json({ error: "Unable to submit your service request right now." }, { status: 500 });
+    }
+    return NextResponse.json({ order }, { status: 201 });
+  } catch (error) {
+    console.error("Supabase service order failed:", error);
+    return NextResponse.json({ error: "Unable to submit your service request right now." }, { status: 500 });
+  }
+}
