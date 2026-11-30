@@ -35,7 +35,7 @@ export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}
     }
     const {data:updated,error}=await getSupabaseAdmin().from("counsellor_leads").update(patch).eq("id",id).select("*").single();
     if(error) throw error;
-    return NextResponse.json({lead:{...updated,nextFollowUpAt:updated.next_follow_up_at,createdAt:updated.created_at,notes:updated.notes?[{body:updated.notes,authorId:null,createdAt:updated.created_at}]:[]}});
+    return NextResponse.json({lead:{_id:updated.id,name:updated.name,email:updated.email,phone:updated.phone,source:updated.source,interest:updated.interest,status:updated.status,nextFollowUpAt:updated.next_follow_up_at,createdAt:updated.created_at,notes:updated.notes?[{body:updated.notes,authorId:null,createdAt:updated.created_at}]:[]}});
   } catch(error) {
     console.error("Counsellor lead update failed:",error);
     return NextResponse.json({error:"Unable to update counsellor lead."},{status:503});
