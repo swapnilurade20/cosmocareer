@@ -32,7 +32,7 @@ export async function GET() {
       : {data:[],error:null};
     if(peopleError) throw peopleError;
     const peopleById=new Map((people??[]).map(p=>[p.id,p]));
-    const leads=(data??[]).map(row=>({...row,assignedTo:row.assigned_to?peopleById.get(row.assigned_to)??null:null,createdBy:row.created_by?peopleById.get(row.created_by)??null:null,nextFollowUpAt:row.next_follow_up_at,createdAt:row.created_at,notes:row.notes?[{body:row.notes,authorId:null,createdAt:row.created_at}]:[]}));
+    const leads=(data??[]).map(row=>({_id:row.id,name:row.name,email:row.email,phone:row.phone,source:row.source,interest:row.interest,status:row.status,assignedTo:row.assigned_to?peopleById.get(row.assigned_to)??null:null,createdBy:row.created_by?peopleById.get(row.created_by)??null:null,nextFollowUpAt:row.next_follow_up_at,createdAt:row.created_at,notes:row.notes?[{body:row.notes,authorId:null,createdAt:row.created_at}]:[]}));
     return NextResponse.json({leads});
   } catch(error) {
     console.error("Counsellor leads GET failed:",error);
@@ -53,7 +53,7 @@ export async function POST(req:NextRequest) {
       assigned_to:profile.id,created_by:profile.id
     }).select("*").single();
     if(error) throw error;
-    return NextResponse.json({lead:{...lead,assignedTo:{id:profile.id,name:profile.name,email:profile.email},createdBy:profile.id,createdAt:lead.created_at,notes:[]}},{status:201});
+    return NextResponse.json({lead:{_id:lead.id,name:lead.name,email:lead.email,phone:lead.phone,source:lead.source,interest:lead.interest,status:lead.status,assignedTo:{id:profile.id,name:profile.name,email:profile.email},createdBy:profile.id,createdAt:lead.created_at,notes:[]}},{status:201});
   } catch(error) {
     console.error("Counsellor lead creation failed:",error);
     return NextResponse.json({error:"Unable to create counsellor lead."},{status:503});
