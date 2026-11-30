@@ -34,7 +34,9 @@ export async function GET() {
       }
       progress = [...counts.entries()].map(([course_id, value]) => ({ course_id, ...value }));
     }
-    return NextResponse.json({ enrollments: enrollments ?? [], progress });
+    const compatibleEnrollments=(enrollments??[]).map((row:any)=>({_id:row.id,courseId:row.courses?{_id:row.courses.id,title:row.courses.title,slug:row.courses.slug,shortDescription:row.courses.short_description,category:row.courses.category,level:row.courses.level,durationWeeks:row.courses.duration_weeks,language:row.courses.language,price:row.courses.price}:null,enrolledAt:row.enrolled_at,status:row.status,source:row.source}));
+    const compatibleProgress=progress.map(row=>({_id:row.course_id,completed:row.completed,lessonsStarted:row.lessons_started}));
+    return NextResponse.json({enrollments:compatibleEnrollments,progress:compatibleProgress});
   } catch (error) {
     console.error("Supabase enrolments GET failed:", error);
     return NextResponse.json({ error: "Unable to load your enrolments." }, { status: 503 });
