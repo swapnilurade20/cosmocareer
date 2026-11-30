@@ -1,16 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/supabase/profile";
-import { getSupabaseAdmin } from "@/lib/supabase-auth";
 
 export async function GET() {
   try {
     const supabase = await createSupabaseServerClient();
-    const { data, error } = await supabase
-      .from("services")
-      .select("*")
-      .eq("is_published", true)
-      .order("category", { ascending: true });
+    const { data, error } = await supabase.from("services").select("*").eq("is_published", true).order("category", { ascending: true });
     if (error) throw error;
     return NextResponse.json({ services: data ?? [] });
   } catch (error) {
@@ -28,24 +23,32 @@ export async function POST(req: NextRequest) {
     const body = await req.json().catch(() => ({}));
     const serviceId = typeof body.serviceId === "string" ? body.serviceId : "";
     const brief = typeof body.brief === "string" ? body.brief.trim() : "";
-    const phone = typeof body.phone === "string" ? body.phone.trim() : "";
+    const phone = typeof body.phone === "string" ? body.phone.trim() : profile.phone;
     if (!serviceId || brief.length < 20 || brief.length > 5000 || !phone || phone.length > 20) {
       return NextResponse.json({ error: "Choose a service, add a project brief (at least 20 characters), and provide a phone number." }, { status: 400 });
     }
 
-    const { data: service, error: serviceError } = await supabase
-      .from("services").select("*").eq("id", serviceId).eq("is_published", true).maybeSingle();
+    const { data: service, error: serviceError } = await supabase.from("services").select("id,name,price,advance_amount").eq("id", serviceId).eq("is_published", true).maybeSingle();
     if (serviceError || !service) return NextResponse.json({ error: "This service is not available." }, { status: 404 });
 
-    // Use the server-only service key for the write; never expose it to the browser.
-    // RLS still governs normal user reads. This endpoint derives customer identity from Auth.
-    const admin = getSupabaseAdmin();
-    const { data: order, error } = await admin.from("service_orders").insert({
+    const referenceUrls = Array.isArray(body.referenceUrls)
+      ? body.referenceUrls.slice(0, 8).map((v: unknown) => String(v).trim()).filter((v: string) => /^https?:\/\//i.test(v)).map((v: string) => v.slice(0, 500))
+      : [];
+    const requestedDeadline = body.requestedDeadline ? new Date(body.requestedDeadline) : null;
+    if (requestedDeadline && Number.isNaN(requestedDeadline.getTime())) return NextResponse.json({ error: "Invalid requested deadline." }, { status: 400 });
+
+    const { data: order, error } = await supabase.from("service_orders").insert({
       service_id: service.id,
+      service_name: service.name,
       customer_id: profile.id,
-      brief,
+      customer_name: profile.name,
+      customer_email: profile.email,
       customer_phone: phone,
-      status: "pending",
+      brief,
+      reference_urls: referenceUrls,
+      requested_deadline: requestedDeadline?.toISOString() ?? null,
+      total_amount: service.price,
+      advance_required: service.advance_amount,
     }).select("*").single();
 
     if (error) {
