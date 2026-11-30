@@ -1,10 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
-import { refreshSupabaseSession } from "@/lib/supabase/middleware";
 import { createServerClient } from "@supabase/ssr";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function middleware(req: NextRequest) {
   const path = req.nextUrl.pathname;
   const accept = req.headers.get("accept") || "";
+
   if (path === "/" && accept.includes("text/markdown")) {
     const url = req.nextUrl.clone();
     url.pathname = "/agent-markdown";
@@ -12,45 +12,77 @@ export async function middleware(req: NextRequest) {
     return NextResponse.rewrite(url);
   }
 
-  const refreshed = await refreshSupabaseSession(req);
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (!url || !key) return refreshed;
+  let response = NextResponse.next({ request: req });
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-  const supabase = createServerClient(url, key, {
+  if (!supabaseUrl || !supabaseKey) {
+    const protectedPath = ["/admin", "/dashboard", "/teacher", "/employee", "/employer", "/counsellor", "/notifications", "/service-orders"]
+      .some((prefix) => path === prefix || path.startsWith(prefix + "/"));
+    if (protectedPath) {
+      const login = new URL("/login", req.url);
+      login.searchParams.set("next", path);
+      return NextResponse.redirect(login);
+    }
+    return response;
+  }
+
+  const supabase = createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
       getAll: () => req.cookies.getAll(),
-      setAll: () => {},
+      setAll(values) {
+        values.forEach(({ name, value }) => req.cookies.set(name, value));
+        response = NextResponse.next({ request: req });
+        values.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
     },
   });
-  const { data: { user } } = await supabase.auth.getUser();
+
+  // getUser validates the access token with Supabase and refreshes the session cookies.
+  const { data: { user }, error: authError } = await supabase.auth.getUser();
   const protectedPath = ["/admin", "/dashboard", "/teacher", "/employee", "/employer", "/counsellor", "/notifications", "/service-orders"]
     .some((prefix) => path === prefix || path.startsWith(prefix + "/"));
 
-  if (protectedPath && !user) {
+  const redirectWithCookies = (url: URL) => {
+    const redirect = NextResponse.redirect(url);
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
+  };
+
+  if (protectedPath && (!user || authError)) {
     const login = new URL("/login", req.url);
     login.searchParams.set("next", path);
-    return NextResponse.redirect(login);
+    return redirectWithCookies(login);
   }
 
-  if (!user) return refreshed;
-  const needsRole = path.startsWith("/admin") || path.startsWith("/employer") ||
-    path.startsWith("/counsellor") || path.startsWith("/employee") || path.startsWith("/teacher");
+  if (!user) return response;
+
+  const needsRole = ["/admin", "/employer", "/counsellor", "/employee", "/teacher"]
+    .some((prefix) => path === prefix || path.startsWith(prefix + "/"));
 
   if (needsRole) {
-    const { data: profile } = await supabase.from("profiles").select("role,is_active").eq("id", user.id).maybeSingle();
+    const { data: profile, error } = await supabase
+      .from("profiles")
+      .select("role,is_active")
+      .eq("id", user.id)
+      .maybeSingle();
+
     const role = profile?.role;
-    const active = profile?.is_active !== false;
-    const allowed =
-      active &&
-      (path.startsWith("/admin") ? role === "admin" :
-       path.startsWith("/employer") ? role === "employer" :
-       path.startsWith("/counsellor") ? ["admin", "counsellor"].includes(role) :
-       path.startsWith("/employee") ? ["admin", "employee", "teacher"].includes(role) :
-       ["admin", "teacher"].includes(role));
-    if (!allowed) return NextResponse.redirect(new URL("/dashboard?denied=1", req.url));
+    const active = profile?.is_active === true;
+    const allowed = !error && active && (
+      path.startsWith("/admin") ? role === "admin" :
+      path.startsWith("/employer") ? role === "employer" :
+      path.startsWith("/counsellor") ? ["admin", "counsellor"].includes(role) :
+      path.startsWith("/employee") ? ["admin", "employee", "teacher"].includes(role) :
+      ["admin", "teacher"].includes(role)
+    );
+
+    if (!allowed) {
+      return redirectWithCookies(new URL("/dashboard?denied=1", req.url));
+    }
   }
-  return refreshed;
+
+  return response;
 }
 
 export const config = {
