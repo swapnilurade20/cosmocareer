@@ -13,6 +13,7 @@ export async function middleware(req: NextRequest) {
   }
 
   let response = NextResponse.next({ request: req });
+  let refreshedCookies: { name: string; value: string; options?: Record<string, unknown> }[] = [];
   const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
@@ -31,6 +32,7 @@ export async function middleware(req: NextRequest) {
     cookies: {
       getAll: () => req.cookies.getAll(),
       setAll(values) {
+        refreshedCookies = values;
         values.forEach(({ name, value }) => req.cookies.set(name, value));
         response = NextResponse.next({ request: req });
         values.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
@@ -45,7 +47,7 @@ export async function middleware(req: NextRequest) {
 
   const redirectWithCookies = (url: URL) => {
     const redirect = NextResponse.redirect(url);
-    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    refreshedCookies.forEach(({ name, value, options }) => redirect.cookies.set(name, value, options as never));
     return redirect;
   };
 
