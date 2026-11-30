@@ -1,17 +1,77 @@
-import {NextRequest,NextResponse} from "next/server";
-import {randomBytes} from "node:crypto";
-import mongoose from "mongoose";
-import {requireLearner} from "@/lib/learner";
-import Course from "@/models/Course";
-import Enrollment from "@/models/Enrollment";
-import CourseModule from "@/models/CourseModule";
-import LessonProgress from "@/models/LessonProgress";
-import Certificate from "@/models/Certificate";
-import Assignment from "@/models/Assignment";
-import AssignmentSubmission from "@/models/AssignmentSubmission";
-import Quiz from "@/models/Quiz";
-import QuizAttempt from "@/models/QuizAttempt";
-import Batch from "@/models/Batch";
-import Attendance from "@/models/Attendance";
-import ProgrammeRecord from "@/models/ProgrammeRecord";
-export async function POST(req:NextRequest){const auth=await requireLearner(req);if("error" in auth)return auth.error;const body=await req.json().catch(()=>({}));const courseId=typeof body.courseId==="string"?body.courseId:"";if(!mongoose.isValidObjectId(courseId))return NextResponse.json({error:"Valid courseId required."},{status:400});const course=await Course.findOne({_id:courseId,isPublished:true}).select("_id title");if(!course||!await Enrollment.exists({studentId:auth.user._id,courseId,status:"active"}))return NextResponse.json({error:"Active course enrolment required."},{status:403});const modules=await CourseModule.find({courseId}).select("lessons._id").lean();const lessonIds=modules.flatMap(m=>m.lessons.map(l=>String(l._id)));if(lessonIds.length===0)return NextResponse.json({error:"Course has no lessons to certify."},{status:409});const done=await LessonProgress.countDocuments({studentId:auth.user._id,courseId,lessonId:{$in:lessonIds},completed:true});if(done<lessonIds.length)return NextResponse.json({error:"Complete every course lesson before requesting a certificate.",completed:done,total:lessonIds.length},{status:409});const assignments=await Assignment.find({courseId,isPublished:true}).select("_id").lean();const pendingProjects=assignments.length?await AssignmentSubmission.countDocuments({studentId:auth.user._id,assignmentId:{$in:assignments.map(a=>a._id)},status:{$ne:"graded"}}):0;if(pendingProjects)return NextResponse.json({error:"All published projects must be approved by your teacher before the certificate can be issued.",pendingProjects},{status:409});const quizzes=await Quiz.find({courseId,isPublished:true}).select("_id passPercent").lean();for(const quiz of quizzes){const passed=await QuizAttempt.exists({quizId:quiz._id,studentId:auth.user._id,passed:true});if(!passed)return NextResponse.json({error:"Pass all published course quizzes before requesting your certificate.",quizId:quiz._id},{status:409});}const record=await ProgrammeRecord.findOne({studentId:auth.user._id,courseId}).lean();if(!record?.resumeSubmitted)return NextResponse.json({error:"Submit your resume or portfolio before requesting the course certificate."},{status:409});if(!record?.finalAssessmentDone)return NextResponse.json({error:"Your final assessment must be marked complete by your teacher before the certificate can be issued."},{status:409});const batch=await Batch.findOne({courseId,studentIds:auth.user._id,status:{$in:["upcoming","active","completed"]}}).sort({startDate:-1}).lean();if(batch){const sessions=await Attendance.find({batchId:batch._id,studentId:auth.user._id}).select("status").lean();if(sessions.length){const attended=sessions.filter(x=>["present","late"].includes(x.status)).length;const percent=Math.round(attended/sessions.length*100);if(percent<75)return NextResponse.json({error:"At least 75% attendance is required for batch certificates.",attendancePercent:percent,requiredPercent:75},{status:409});}}let certificate=await Certificate.findOne({studentId:auth.user._id,courseId});if(!certificate)certificate=await Certificate.create({studentId:auth.user._id,courseId,certificateNumber:"CC-"+Date.now().toString(36).toUpperCase()+"-"+randomBytes(3).toString("hex").toUpperCase(),verificationCode:randomBytes(24).toString("hex")});return NextResponse.json({certificate:{certificateNumber:certificate.certificateNumber,issuedAt:certificate.issuedAt,verificationUrl:new URL("/verify-certificate/"+certificate.verificationCode,req.nextUrl.origin).toString()}});}
+import { NextRequest, NextResponse } from "next/server";
+import { randomBytes } from "node:crypto";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCurrentProfile } from "@/lib/supabase/profile";
+import { getSupabaseAdmin } from "@/lib/supabase-auth";
+
+export async function POST(req: NextRequest) {
+  try {
+    const profile = await getCurrentProfile();
+    if (!profile) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
+    const body = await req.json().catch(() => ({}));
+    const courseId = typeof body.courseId === "string" ? body.courseId : "";
+    if (!/^[0-9a-f-]{36}$/i.test(courseId)) return NextResponse.json({ error: "Valid courseId required." }, { status: 400 });
+
+    const supabase = await createSupabaseServerClient();
+    const { data: course } = await supabase.from("courses").select("id,title,is_published")
+      .eq("id", courseId).eq("is_published", true).maybeSingle();
+    const { data: enrollment } = await supabase.from("enrollments").select("id")
+      .eq("student_id", profile.id).eq("course_id", courseId).eq("status", "active").maybeSingle();
+    if (!course || !enrollment) return NextResponse.json({ error: "Active course enrolment required." }, { status: 403 });
+
+    const { data: modules, error: moduleError } = await supabase.from("course_modules").select("id")
+      .eq("course_id", courseId);
+    if (moduleError) throw moduleError;
+    const moduleIds = (modules ?? []).map((m) => m.id);
+    const { data: lessons, error: lessonError } = moduleIds.length
+      ? await supabase.from("lessons").select("id,module_id").in("module_id", moduleIds)
+      : { data: [], error: null };
+    if (lessonError) throw lessonError;
+    if (!lessons?.length) return NextResponse.json({ error: "Course has no lessons to certify." }, { status: 409 });
+    const { data: completed, error: progressError } = await supabase.from("lesson_progress")
+      .select("lesson_id").eq("student_id", profile.id).eq("course_id", courseId).eq("completed", true);
+    if (progressError) throw progressError;
+    const completedSet = new Set((completed ?? []).map((row) => row.lesson_id));
+    const incomplete = lessons.filter((lesson) => !completedSet.has(lesson.id)).length;
+    if (incomplete) return NextResponse.json({ error: "Complete every course lesson before requesting a certificate.", completed: lessons.length - incomplete, total: lessons.length }, { status: 409 });
+
+    const { data: quizzes, error: quizError } = await supabase.from("quizzes").select("id")
+      .eq("course_id", courseId).eq("is_published", true);
+    if (quizError) throw quizError;
+    if (quizzes?.length) {
+      const { data: passed, error: passedError } = await supabase.from("quiz_attempts")
+        .select("quiz_id").eq("student_id", profile.id).eq("passed", true).in("quiz_id", quizzes.map((q) => q.id));
+      if (passedError) throw passedError;
+      const passedIds = new Set((passed ?? []).map((row) => row.quiz_id));
+      const missing = quizzes.filter((quiz) => !passedIds.has(quiz.id));
+      if (missing.length) return NextResponse.json({ error: "Pass all published course quizzes before requesting your certificate.", pendingQuizzes: missing.length }, { status: 409 });
+    }
+
+    const admin = getSupabaseAdmin();
+    const { data: existing, error: existingError } = await admin.from("certificates")
+      .select("certificate_number,verification_code,issued_at,status")
+      .eq("student_id", profile.id).eq("course_id", courseId).maybeSingle();
+    if (existingError) throw existingError;
+    let certificate = existing;
+    if (!certificate) {
+      const number = "CC-" + Date.now().toString(36).toUpperCase() + "-" + randomBytes(3).toString("hex").toUpperCase();
+      const code = randomBytes(24).toString("hex");
+      const { data, error } = await admin.from("certificates").insert({
+        student_id: profile.id, course_id: courseId, certificate_number: number, verification_code: code, status: "valid",
+      }).select("certificate_number,verification_code,issued_at,status").single();
+      if (error) throw error;
+      certificate = data;
+    }
+    return NextResponse.json({
+      certificate: {
+        certificateNumber: certificate.certificate_number,
+        issuedAt: certificate.issued_at,
+        status: certificate.status,
+        verificationUrl: new URL("/verify-certificate/" + certificate.verification_code, req.nextUrl.origin).toString(),
+      },
+    }, { status: 201 });
+  } catch (error) {
+    console.error("Certificate issue failed:", error);
+    return NextResponse.json({ error: "Unable to issue certificate right now." }, { status: 500 });
+  }
+}
