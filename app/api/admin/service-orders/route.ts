@@ -21,7 +21,7 @@ export async function GET() {
   try {
     const admin = getSupabaseAdmin();
     const { data, error } = await admin.from("service_orders")
-      .select("*,assigned_staff:assigned_to(id,full_name,email),customer:customer_id(id,full_name,email,phone),service_order_staff_notes(id,staff_id,note,created_at)")
+      .select("*,assigned_staff:profiles!service_orders_assigned_to_fkey(id,full_name,email),customer:profiles!service_orders_customer_id_fkey(id,full_name,email,phone),service_order_staff_notes(id,staff_id,note,created_at)")
       .order("created_at", { ascending: false }).limit(300);
     if (error) throw error;
     return NextResponse.json({ orders: data ?? [] });
