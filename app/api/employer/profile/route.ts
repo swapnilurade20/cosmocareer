@@ -18,7 +18,7 @@ export async function GET() {
     const supabase = await createSupabaseServerClient();
     const { data, error } = await supabase.from("employer_profiles").select("*").eq("owner_id", profile.id).maybeSingle();
     if (error) throw error;
-    return NextResponse.json({ profile: data });
+    return NextResponse.json({profile:data?{_id:data.id,companyName:data.company_name,website:data.website,industry:data.industry,companyDescription:data.company_description,contactName:data.contact_name,contactPhone:data.contact_phone,verificationStatus:data.verification_status,reviewNote:data.review_note}:null});
   } catch (error) {
     console.error("Employer profile GET failed:", error);
     return NextResponse.json({ error: "Unable to load company profile." }, { status: 503 });
@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       verification_status: "pending",
     }).select("*").single();
     if (error) throw error;
-    return NextResponse.json({ profile: data }, { status: 201 });
+    return NextResponse.json({profile:{_id:data.id,companyName:data.company_name,website:data.website,industry:data.industry,companyDescription:data.company_description,contactName:data.contact_name,contactPhone:data.contact_phone,verificationStatus:data.verification_status,reviewNote:data.review_note}},{status:201});
   } catch (error) {
     console.error("Employer profile POST failed:", error);
     return NextResponse.json({ error: "Unable to submit company profile." }, { status: 500 });
