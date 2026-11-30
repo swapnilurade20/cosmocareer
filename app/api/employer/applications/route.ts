@@ -1,2 +1,24 @@
-import {NextRequest,NextResponse} from "next/server";import {requireEmployer} from "@/lib/employer";import PlacementJob from "@/models/PlacementJob";import JobApplication from "@/models/JobApplication";
-export async function GET(req:NextRequest){const auth=await requireEmployer(req);if("error" in auth)return auth.error;const owned=await PlacementJob.find({ownerId:auth.user._id}).select("_id").lean();const ids=owned.map(j=>j._id);const applications=await JobApplication.find({jobId:{$in:ids}}).populate("jobId","title company location").populate("studentId","name email phone").sort({updatedAt:-1}).limit(500).lean();return NextResponse.json({applications})}
+import { NextResponse } from "next/server";
+import { getCurrentProfile } from "@/lib/supabase/profile";
+import { getSupabaseAdmin } from "@/lib/supabase-auth";
+
+export async function GET() {
+  try {
+    const profile=await getCurrentProfile();
+    if(!profile) return NextResponse.json({error:"Sign in required."},{status:401});
+    if(profile.role!=="employer") return NextResponse.json({error:"Employer account required."},{status:403});
+    const admin=getSupabaseAdmin();
+    const {data:jobs,error:jobsError}=await admin.from("placement_jobs").select("id").eq("owner_id",profile.id);
+    if(jobsError) throw jobsError;
+    const jobIds=(jobs??[]).map(job=>job.id);
+    if(!jobIds.length) return NextResponse.json({applications:[]});
+    const {data:applications,error}=await admin.from("job_applications")
+      .select("*,job:job_id(id,title,company,location),student:student_id(id,full_name,email,phone)")
+      .in("job_id",jobIds).order("updated_at",{ascending:false}).limit(500);
+    if(error) throw error;
+    return NextResponse.json({applications:applications??[]});
+  } catch(error) {
+    console.error("Employer applications GET failed:",error);
+    return NextResponse.json({error:"Unable to load applications."},{status:503});
+  }
+}
