@@ -3,7 +3,6 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { getCurrentProfile } from "@/lib/supabase/profile";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-const PAID_COURSE_SLUGS = ["video-editing", "content-creator", "ai-video-creation"];
 
 export async function GET() {
   try {
@@ -54,7 +53,7 @@ export async function POST(req: NextRequest) {
     const { data: course, error: courseError } = await supabase
       .from("courses").select("id,slug,price,is_published").eq("id", courseId).maybeSingle();
     if (courseError || !course || !course.is_published) return NextResponse.json({ error: "Course is unavailable." }, { status: 404 });
-    if (Number(course.price) > 0 || PAID_COURSE_SLUGS.includes(course.slug)) {
+    if (Number(course.price) > 0) {
       return NextResponse.json({ error: "This is a paid course. Complete secure checkout before enrolment." }, { status: 402 });
     }
 
