@@ -8,6 +8,7 @@ export type AppProfile = {
   id: string;
   name: string;
   email: string;
+  phone: string;
   role: AppRole;
   isActive: boolean;
   preferredLanguage: string;
@@ -25,25 +26,27 @@ export async function getCurrentProfile(user?: User | null): Promise<AppProfile 
 
   const { data: profile, error } = await supabase
     .from("profiles")
-    .select("*")
+    .select("id,full_name,email,phone,role,preferred_language,is_active")
     .eq("id", authUser.id)
     .maybeSingle();
 
-  if (error || !profile) return null;
-  const row = profile as Record<string, unknown>;
-  const metadata = authUser.user_metadata ?? {};
-  const rawRole = String(row.role ?? "student");
+  if (error || !profile || !profile.is_active) return null;
+  const rawRole = String(profile.role ?? "student");
   const role = allowedRoles.includes(rawRole as AppRole) ? rawRole as AppRole : "student";
-  const isActive = row.is_active !== false;
-  if (!isActive) return null;
+
+  const { data: permissionRows } = await supabase
+    .from("staff_permissions")
+    .select("permission")
+    .eq("user_id", authUser.id);
 
   return {
     id: authUser.id,
-    name: String(row.name ?? row.full_name ?? row.display_name ?? metadata.name ?? metadata.full_name ?? ""),
-    email: authUser.email ?? "",
+    name: profile.full_name || String(authUser.user_metadata?.name ?? ""),
+    email: profile.email || authUser.email || "",
+    phone: profile.phone || "",
     role,
-    isActive,
-    preferredLanguage: String(row.preferred_language ?? "en"),
-    permissions: Array.isArray(row.permissions) ? row.permissions.map(String) : [],
+    isActive: profile.is_active,
+    preferredLanguage: profile.preferred_language || "en",
+    permissions: (permissionRows ?? []).map((row) => row.permission),
   };
 }
