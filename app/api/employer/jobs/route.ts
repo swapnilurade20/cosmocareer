@@ -20,7 +20,7 @@ export async function GET() {
     const admin = getSupabaseAdmin();
     const { data, error } = await admin.from("placement_jobs").select("*").eq("owner_id", profile.id).order("created_at", { ascending: false });
     if (error) throw error;
-    return NextResponse.json({ jobs: data ?? [] });
+    return NextResponse.json({jobs:(data??[]).map(j=>({_id:j.id,title:j.title,location:j.location??"",employmentType:j.employment_type,isPublished:j.is_published,description:j.description,requirements:j.requirements,skills:j.skills,salaryMin:j.salary_min,salaryMax:j.salary_max,applyBy:j.apply_by,createdAt:j.created_at}))});
   } catch (error) {
     console.error("Employer jobs GET failed:", error);
     return NextResponse.json({ error: "Unable to load employer jobs." }, { status: 503 });
