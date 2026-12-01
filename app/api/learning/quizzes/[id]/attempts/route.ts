@@ -62,6 +62,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
 
     const review = questions.map((question, index) => {
       const key = (Array.isArray(question.quiz_answer_keys) ? question.quiz_answer_keys[0] : question.quiz_answer_keys) as { correct_option: number; explanation: string } | null;
+      if (!key) throw new Error("Quiz answer key is incomplete.");
       return {
         correct: parsed.data.answers[index] === key.correct_option,
         correctOption: key.correct_option,
