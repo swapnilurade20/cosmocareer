@@ -8,6 +8,7 @@ const fieldStyle = { width: "100%", padding: "13px 14px", border: "1px solid #d0
 export default function SignupPage() {
   const [values, setValues] = useState({ name: "", email: "", phone: "", password: "", preferredLanguage: "en" });
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
@@ -15,6 +16,7 @@ export default function SignupPage() {
   async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setError("");
+    setSuccessMessage("");
     setBusy(true);
     try {
       const response = await fetch("/api/auth/register", {
@@ -25,6 +27,11 @@ export default function SignupPage() {
       });
       const data = await response.json().catch(() => ({}));
       if (!response.ok) throw new Error(data.error || "We couldn't create your account. Please try again.");
+      if (data.requiresEmailConfirmation) {
+        setSuccessMessage(data.message || "Your account has been created. Check your email and confirm your address before signing in.");
+        setValues(v => ({ ...v, password: "" }));
+        return;
+      }
       router.replace("/dashboard");
       router.refresh();
     } catch (err) {
@@ -39,6 +46,7 @@ export default function SignupPage() {
       <section className="card" style={{ padding: "clamp(24px,5vw,40px)", border: "1px solid #eaecf5", boxShadow: "0 18px 55px rgba(16,24,40,.08)", borderRadius: 22 }}>
         <a href="/" style={{ textDecoration: "none", fontWeight: 900, fontSize: 20, color: "#344054" }}>Cosmo<span style={{ color: "#6254d9" }}>Career</span></a>
         <div style={{ marginTop: 25 }}><span className="tag">GET STARTED</span><h1 style={{ fontSize: 32, margin: "12px 0 8px" }}>Create your account</h1><p className="muted">Join CosmoCareer to explore careers, learn new skills and track your progress.</p></div>
+        {successMessage && <div role="status" style={{ marginTop: 20, padding: 14, borderRadius: 12, background: "#ecfdf3", color: "#067647", border: "1px solid #abefc6" }}><strong>Check your email</strong><p style={{ margin: "6px 0 0" }}>{successMessage}</p><p style={{ margin: "8px 0 0" }}>After confirming, return here and <a href="/login" style={{ color: "#5145cd", fontWeight: 700 }}>sign in</a>.</p></div>}
         <form onSubmit={submit} style={{ display: "grid", gap: 15, marginTop: 24 }}>
           <label style={{ display: "grid", gap: 7, fontWeight: 700 }}>Full name<input required minLength={2} maxLength={100} autoComplete="name" value={values.name} onChange={e => setValues(v => ({ ...v, name: e.target.value }))} placeholder="Your full name" style={fieldStyle}/></label>
           <label style={{ display: "grid", gap: 7, fontWeight: 700 }}>Email address<input required type="email" maxLength={254} autoComplete="email" value={values.email} onChange={e => setValues(v => ({ ...v, email: e.target.value }))} placeholder="you@example.com" style={fieldStyle}/></label>
