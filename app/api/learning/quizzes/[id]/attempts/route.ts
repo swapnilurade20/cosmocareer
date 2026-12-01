@@ -42,9 +42,9 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
       const options = Array.isArray(questions[index].options) ? questions[index].options : [];
       const answer = parsed.data.answers[index];
       if (answer >= options.length) return NextResponse.json({ error: "An answer option is invalid." }, { status: 400 });
-      const key = Array.isArray(questions[index].quiz_answer_keys)
+      const key = (Array.isArray(questions[index].quiz_answer_keys)
         ? questions[index].quiz_answer_keys[0]
-        : questions[index].quiz_answer_keys;
+        : questions[index].quiz_answer_keys) as { correct_option: number; explanation: string } | null;
       if (!key) return NextResponse.json({ error: "Quiz answer key is incomplete. Please contact support." }, { status: 503 });
       if (answer === key.correct_option) correct++;
     }
@@ -61,7 +61,7 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ id:
     if (insertError) throw insertError;
 
     const review = questions.map((question, index) => {
-      const key = Array.isArray(question.quiz_answer_keys) ? question.quiz_answer_keys[0] : question.quiz_answer_keys;
+      const key = (Array.isArray(question.quiz_answer_keys) ? question.quiz_answer_keys[0] : question.quiz_answer_keys) as { correct_option: number; explanation: string } | null;
       return {
         correct: parsed.data.answers[index] === key.correct_option,
         correctOption: key.correct_option,
