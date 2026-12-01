@@ -12,7 +12,7 @@ function sessionFromProfile(profile: AppProfile) {
   return { userId: profile.id, role: profile.role, email: profile.email };
 }
 
-export async function requireAdmin() {
+export async function requireAdmin(_req?: Request) {
   const profile = await getCurrentProfile();
   if (!profile || profile.role !== "admin" || !profile.isActive) {
     return { error: NextResponse.json({ error: "Administrator access required." }, { status: 403 }) };
