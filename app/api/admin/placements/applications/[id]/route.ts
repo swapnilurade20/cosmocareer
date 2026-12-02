@@ -1,21 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-import { getCurrentProfile } from "@/lib/supabase/profile";
-import { getSupabaseAdmin } from "@/lib/supabase-auth";
-const schema=z.object({status:z.enum(["screening","interview","offered","hired","rejected","withdrawn"]),interviewAt:z.string().datetime().optional()});
-export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}>}) {
-  const p=await getCurrentProfile();
-  if(!p||!p.isActive||!(p.role==="admin"||p.permissions.includes("placements.manage")))return NextResponse.json({error:"Placement management permission required."},{status:403});
-  const {id}=await params;if(!/^[0-9a-f-]{36}$/i.test(id))return NextResponse.json({error:"Invalid application."},{status:400});
-  const parsed=schema.safeParse(await req.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Invalid application update."},{status:400});
-  try {
-    const admin=getSupabaseAdmin();
-    const {data:old,error:readError}=await admin.from("job_applications").select("id,status,status_history").eq("id",id).maybeSingle();
-    if(readError)throw readError;if(!old)return NextResponse.json({error:"Application not found."},{status:404});
-    const history=Array.isArray(old.status_history)?old.status_history:[];
-    const patch:Record<string,unknown>={status:parsed.data.status,status_history:[...history,{status:parsed.data.status,changedBy:p.id,changedAt:new Date().toISOString()}]};
-    if(parsed.data.interviewAt)patch.interview_at=parsed.data.interviewAt;
-    const {data,error}=await admin.from("job_applications").update(patch).eq("id",id).select("*").single();
-    if(error)throw error;return NextResponse.json({application:data});
-  } catch(e){console.error("Admin application PATCH:",e);return NextResponse.json({error:"Unable to update application."},{status:500});}
-}
+import {NextRequest,NextResponse} from "next/server";
+import mongoose from "mongoose";
+import {z} from "zod";
+import {requirePermission} from "@/lib/admin";
+import JobApplication from "@/models/JobApplication";
+import AuditLog from "@/models/AuditLog";
+const schema=z.object({status:z.enum(["screening","interview","offered","hired","rejected","withdrawn"]),staffNotes:z.string().max(5000).optional(),interviewAt:z.string().datetime().optional()});
+export async function PATCH(req:NextRequest,{params}:{params:Promise<{id:string}>}){const auth=await requirePermission(req,"placements.manage");if("error" in auth)return auth.error;const {id}=await params;if(!mongoose.isValidObjectId(id))return NextResponse.json({error:"Invalid application."},{status:400});const parsed=schema.safeParse(await req.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Invalid application update."},{status:400});const app=await JobApplication.findById(id);if(!app)return NextResponse.json({error:"Application not found."},{status:404});app.status=parsed.data.status;if(parsed.data.staffNotes!==undefined)app.staffNotes=parsed.data.staffNotes;if(parsed.data.interviewAt)app.interviewAt=new Date(parsed.data.interviewAt);app.statusHistory.push({status:parsed.data.status,note:parsed.data.staffNotes,changedBy:auth.session.userId,changedAt:new Date()});await app.save();await AuditLog.create({actorId:auth.session.userId,action:"placement.application.updated",targetType:"jobApplication",targetId:id,details:{status:app.status}});return NextResponse.json({application:app})}
