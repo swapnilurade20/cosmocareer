@@ -1,8 +1,9 @@
-name: CosmoCareer staging build
+name: CosmoCareer build validation
 
 on:
   push:
     branches:
+      - main
       - supabase-rebuild
   workflow_dispatch:
 
@@ -22,7 +23,7 @@ jobs:
       AUTH_SECRET: "build-only-placeholder-secret"
       MONGODB_URI: "mongodb://127.0.0.1:27017/cosmocareer_build"
     steps:
-      - name: Checkout staging branch
+      - name: Checkout repository branch
         uses: actions/checkout@v4
       - name: Set up Node.js
         uses: actions/setup-node@v4
