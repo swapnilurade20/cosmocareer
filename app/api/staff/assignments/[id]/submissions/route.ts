@@ -1,6 +1,26 @@
-import {NextRequest,NextResponse} from "next/server";
-import mongoose from "mongoose";
-import {requirePermission} from "@/lib/admin";
-import Assignment from "@/models/Assignment";
-import AssignmentSubmission from "@/models/AssignmentSubmission";
-export async function GET(req:NextRequest,{params}:{params:Promise<{id:string}>}){const auth=await requirePermission(req,"courses.manage");if("error" in auth)return auth.error;const {id}=await params;if(!mongoose.isValidObjectId(id))return NextResponse.json({error:"Invalid assignment."},{status:400});if(!await Assignment.exists({_id:id}))return NextResponse.json({error:"Assignment not found."},{status:404});const submissions=await AssignmentSubmission.find({assignmentId:id}).populate("studentId","name email").sort({submittedAt:1}).lean();return NextResponse.json({submissions});}
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { getCurrentProfile } from "@/lib/supabase/profile";
+import { getSupabaseAdmin } from "@/lib/supabase-auth";
+
+export async function GET(_req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+  const p = await getCurrentProfile();
+  if (!p?.isActive || !(p.role === "admin" || p.permissions.includes("courses.manage"))) {
+    return NextResponse.json({ error: "Course management permission required." }, { status: 403 });
+  }
+  const { id } = await params;
+  if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: "Invalid assignment." }, { status: 400 });
+  try {
+    const admin = getSupabaseAdmin();
+    const { data: assignment, error: assignmentError } = await admin.from("assignments").select("id").eq("id", id).maybeSingle();
+    if (assignmentError) throw assignmentError;
+    if (!assignment) return NextResponse.json({ error: "Assignment not found." }, { status: 404 });
+    const { data, error } = await admin.from("assignment_submissions")
+      .select("*,profiles:student_id(id,full_name,email)").eq("assignment_id", id).order("submitted_at", { ascending: true });
+    if (error) throw error;
+    return NextResponse.json({ submissions: data ?? [] });
+  } catch (error) {
+    console.error("Staff assignment submissions GET:", error);
+    return NextResponse.json({ error: "Unable to load submissions." }, { status: 503 });
+  }
+}

@@ -1,2 +1,14 @@
-import {NextRequest,NextResponse} from "next/server";import {connectDB} from "@/lib/db";import {readSession,SESSION_COOKIE} from "@/lib/session";import User from "@/models/User";
-export async function requireEmployer(req:NextRequest){const token=req.cookies.get(SESSION_COOKIE)?.value;const session=token?await readSession(token):null;if(!session)return {error:NextResponse.json({error:"Sign in required."},{status:401})};await connectDB();const user=await User.findById(session.userId);if(!user||!user.isActive||user.role!=="employer")return {error:NextResponse.json({error:"An active employer account is required. Ask an administrator to assign the employer role."},{status:403})};return {session,user}}
+import { NextResponse } from "next/server";
+import { getCurrentProfile } from "@/lib/supabase/profile";
+
+export async function requireEmployer(_req?: Request) {
+  const profile = await getCurrentProfile();
+  if (!profile) return { error: NextResponse.json({ error: "Sign in required." }, { status: 401 }) };
+  if (!profile.isActive || profile.role !== "employer") {
+    return { error: NextResponse.json({ error: "An active employer account is required. Ask an administrator to assign the employer role." }, { status: 403 }) };
+  }
+  return {
+    session: { userId: profile.id, role: profile.role, email: profile.email },
+    user: profile,
+  };
+}

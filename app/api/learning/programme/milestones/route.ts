@@ -1,8 +1,30 @@
-import {NextRequest,NextResponse} from "next/server";
-import mongoose from "mongoose";
-import {z} from "zod";
-import {requireLearner} from "@/lib/learner";
-import Enrollment from "@/models/Enrollment";
-import ProgrammeRecord from "@/models/ProgrammeRecord";
-const schema=z.object({resumeUrl:z.string().url().max(1000)});
-export async function PATCH(req:NextRequest){const auth=await requireLearner(req);if("error" in auth)return auth.error;const body=await req.json().catch(()=>null);const parsed=schema.safeParse(body);const courseId=typeof body?.courseId==="string"?body.courseId:"";if(!parsed.success||!mongoose.isValidObjectId(courseId))return NextResponse.json({error:"Provide a valid course and resume/portfolio URL."},{status:400});if(!await Enrollment.exists({studentId:auth.user._id,courseId,status:"active"}))return NextResponse.json({error:"Active enrolment required."},{status:403});const record=await ProgrammeRecord.findOneAndUpdate({studentId:auth.user._id,courseId},{$set:{resumeSubmitted:true,resumeUrl:parsed.data.resumeUrl}},{upsert:true,new:true,setDefaultsOnInsert:true});return NextResponse.json({record});}
+import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCurrentProfile } from "@/lib/supabase/profile";
+import { getSupabaseAdmin } from "@/lib/supabase-auth";
+
+const schema = z.object({ courseId:z.string().uuid(), resumeUrl:z.string().url().max(1000) });
+
+export async function PATCH(req:NextRequest) {
+  try {
+    const profile = await getCurrentProfile();
+    if (!profile) return NextResponse.json({error:"Please sign in."},{status:401});
+    if (profile.role !== "student") return NextResponse.json({error:"Student account required."},{status:403});
+    const parsed = schema.safeParse(await req.json().catch(()=>null));
+    if (!parsed.success) return NextResponse.json({error:"Provide a valid course and resume/portfolio URL."},{status:400});
+    const supabase = await createSupabaseServerClient();
+    const {data:enrollment,error:enrollmentError} = await supabase.from("enrollments").select("id")
+      .eq("student_id",profile.id).eq("course_id",parsed.data.courseId).eq("status","active").maybeSingle();
+    if (enrollmentError || !enrollment) return NextResponse.json({error:"Active enrolment required."},{status:403});
+    // programme_records is staff-write only under the existing RLS policies.
+    const {data:record,error} = await getSupabaseAdmin().from("programme_records")
+      .upsert({student_id:profile.id,course_id:parsed.data.courseId,resume_submitted:true,resume_url:parsed.data.resumeUrl},{onConflict:"student_id,course_id"})
+      .select("*").single();
+    if (error) throw error;
+    return NextResponse.json({record});
+  } catch(error) {
+    console.error("Student resume milestone update failed:",error);
+    return NextResponse.json({error:"Unable to update your resume milestone."},{status:503});
+  }
+}
