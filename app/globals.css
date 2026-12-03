@@ -621,11 +621,13 @@ main small,main .eyebrow,main .tag,main .badge,main [aria-label="breadcrumb"]{
 }
 
 
-/* CosmoCareer homepage introduction video */
+/* CosmoCareer homepage video player */
 .home-video-section{padding-top:76px;padding-bottom:76px;background:#f7f8fc}
 .home-video-layout{display:grid;grid-template-columns:minmax(240px,.72fr) minmax(0,1.5fr);gap:42px;align-items:center}
 .home-video-copy h2{margin:14px 0 16px}
 .home-video-copy p{color:#626b7c;max-width:390px}
-.home-video-frame{overflow:hidden;border-radius:22px;background:#101827;box-shadow:0 22px 60px rgba(20,31,56,.16);aspect-ratio:16/9}
-.home-video-frame video{display:block;width:100%;height:100%;object-fit:contain;background:#101827}
-@media(max-width:760px){.home-video-section{padding-top:52px;padding-bottom:52px}.home-video-layout{grid-template-columns:1fr;gap:22px}.home-video-copy p{max-width:none}.home-video-frame{border-radius:16px}}
+.home-video-player{min-width:0}
+.home-intro-video{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;border-radius:22px;background:#101827;box-shadow:0 22px 60px rgba(20,31,56,.16)}
+.home-video-fallback{display:inline-block;margin-top:12px;color:#4f46e5;font-size:14px;font-weight:600;text-decoration:none}
+.home-video-fallback:hover{text-decoration:underline}
+@media(max-width:760px){.home-video-section{padding-top:52px;padding-bottom:52px}.home-video-layout{grid-template-columns:1fr;gap:22px}.home-video-copy p{max-width:none}.home-intro-video{border-radius:16px}}.home-video-layout{grid-template-columns:1fr;gap:22px}.home-video-copy p{max-width:none}.home-video-frame{border-radius:16px}}
