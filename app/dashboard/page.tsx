@@ -3,7 +3,7 @@
 import {useEffect,useMemo,useState} from "react";
 import {useRouter} from "next/navigation";
 
-type Account={name:string;email:string;role:string;preferredLanguage:string};
+type Account={name:string;email:string;phone?:string;role:string;preferredLanguage:string};
 type Course={_id:string;title:string;slug:string;shortDescription:string;category:string;level:string;durationWeeks:number;language:string;price:number};
 type Enrollment={_id:string;courseId:Course;enrolledAt?:string};
 type Progress={_id:string;completed:number;lessonsStarted:number};
@@ -19,12 +19,18 @@ export default function Dashboard(){
  const [unread,setUnread]=useState(0);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
+ const [profileOpen,setProfileOpen]=useState(false);
+ const [profileName,setProfileName]=useState("");
+ const [profilePhone,setProfilePhone]=useState("");
+ const [profileLanguage,setProfileLanguage]=useState("en");
+ const [profileSaving,setProfileSaving]=useState(false);
+ const [profileMessage,setProfileMessage]=useState("");
  const router=useRouter();
 
  useEffect(()=>{let active=true;(async()=>{try{
   const me=await fetch("/api/auth/me",{cache:"no-store"});
   if(!me.ok){router.replace("/login");return}
-  const md=await me.json();if(!active)return;setUser(md.user);
+  const md=await me.json();if(!active)return;setUser(md.user);setProfileName(md.user.name||"");setProfilePhone(md.user.phone||"");setProfileLanguage(md.user.preferredLanguage||"en");
   if(md.user.role==="student"){
    const [er,cr,nr]=await Promise.all([
     fetch("/api/learning/enrollments",{cache:"no-store"}),
@@ -38,6 +44,7 @@ export default function Dashboard(){
  }catch(e){if(active)setError(e instanceof Error?e.message:"Unable to load your dashboard.")}finally{if(active)setLoading(false)}})();return()=>{active=false}},[router]);
 
  const completed=useMemo(()=>progress.reduce((n,p)=>n+p.completed,0),[progress]);
+ async function saveProfile(e:React.FormEvent<HTMLFormElement>){e.preventDefault();setProfileSaving(true);setProfileMessage("");try{const r=await fetch("/api/profile",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:profileName,phone:profilePhone,preferredLanguage:profileLanguage})});const data=await r.json();if(!r.ok)throw new Error(data.error||"Could not update profile.");setUser(v=>v?{...v,...data.user}:v);setProfileName(data.user.name);setProfilePhone(data.user.phone||"");setProfileLanguage(data.user.preferredLanguage||"en");setProfileMessage("Profile updated successfully.");setProfileOpen(false)}catch(e){setProfileMessage(e instanceof Error?e.message:"Could not update profile.")}finally{setProfileSaving(false)}}
  async function logout(){await fetch("/api/auth/logout",{method:"POST"});router.replace("/login");router.refresh()}
  async function markRead(){const r=await fetch("/api/notifications",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({markAllRead:true})});if(r.ok){setUnread(0);setNotices(v=>v.map(n=>({...n,readAt:new Date().toISOString()})))}}
 
@@ -55,6 +62,16 @@ export default function Dashboard(){
    <div><span className="dashboard-kicker">YOUR LEARNING SPACE</span><h1>Welcome back, {user.name.split(" ")[0]} <span>✦</span></h1><p>Keep building your skills. Your next step starts here.</p></div>
    <div className="dashboard-welcome-actions"><a className="btn dashboard-light-btn" href="/courses">Explore courses <span>↗</span></a><button className="btn dashboard-logout" onClick={logout}>Sign out</button></div>
    <div className="dashboard-decoration dashboard-decoration-one"/><div className="dashboard-decoration dashboard-decoration-two"/>
+  </section>
+  <section className="dashboard-profile-card">
+   <div className="dashboard-profile-summary"><div className="dashboard-profile-avatar">{(user.name||"S").trim().charAt(0).toUpperCase()}</div><div className="dashboard-profile-details"><span className="dashboard-kicker">STUDENT PROFILE</span><h2>{user.name}</h2><p>{user.email}</p><small>{user.phone||"Add your phone number"} · {user.preferredLanguage==="hi"?"Hindi":"English"} preference</small></div><button className="btn dashboard-profile-edit" type="button" onClick={()=>{setProfileMessage("");setProfileOpen(v=>!v)}}>{profileOpen?"Close":"Edit profile"}</button></div>
+   {profileOpen&&<form className="dashboard-profile-form" onSubmit={saveProfile}>
+    <label>Full name<input value={profileName} onChange={e=>setProfileName(e.target.value)} required minLength={2} maxLength={100}/></label>
+    <label>Phone number<input value={profilePhone} onChange={e=>setProfilePhone(e.target.value)} inputMode="tel" maxLength={20} placeholder="Your contact number"/></label>
+    <label>Preferred language<select value={profileLanguage} onChange={e=>setProfileLanguage(e.target.value)}><option value="en">English</option><option value="hi">Hindi</option></select></label>
+    <button className="btn primary" type="submit" disabled={profileSaving}>{profileSaving?"Saving...":"Save profile"}</button>
+   </form>}
+   {profileMessage&&<p className="dashboard-profile-message" role="status">{profileMessage}</p>}
   </section>
   {error&&<div className="dashboard-error" role="alert">{error}</div>}
   <section className="dashboard-stat-grid">
