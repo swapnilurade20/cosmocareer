@@ -96,6 +96,7 @@ export default function RootLayout({
               </details>
             </nav>
             <div className="nav-actions">
+              <a className="nav-login" href="/dashboard">My dashboard</a>
               <a className="nav-login" href="/login">Log in</a>
               <a className="btn primary nav-cta" href="/signup">
                 Get started <span aria-hidden="true">↗</span>
