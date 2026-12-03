@@ -19,11 +19,19 @@ export default function Home(){return <main>
       <h2 id="home-video-title">See what your next step could look like.</h2>
       <p>Explore practical learning, career discovery and support to help you prepare for new opportunities.</p>
     </div>
-    <div className="home-video-frame">
-      <video controls playsInline preload="metadata" poster="/video-poster.jpg" aria-label="CosmoCareer introduction video">
+    <div className="home-video-player">
+      <video
+        className="home-intro-video"
+        controls
+        playsInline
+        preload="auto"
+        controlsList="nodownload"
+        aria-label="CosmoCareer introduction video"
+      >
         <source src="/videos/video_2026-12-03_19-38-29.mp4" type="video/mp4" />
-        Your browser does not support the video element.
+        Sorry, your browser cannot play this video. <a href="/videos/video_2026-12-03_19-38-29.mp4">Open the video directly</a>.
       </video>
+      <a className="home-video-fallback" href="/videos/video_2026-12-03_19-38-29.mp4" target="_blank" rel="noreferrer">Video not playing? Open it directly ↗</a>
     </div>
   </div>
 </section>
