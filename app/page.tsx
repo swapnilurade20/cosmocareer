@@ -21,7 +21,7 @@ export default function Home(){return <main>
     </div>
     <div className="home-video-frame">
       <video controls playsInline preload="metadata" poster="/video-poster.jpg" aria-label="CosmoCareer introduction video">
-        <source src="/videos/cosmocareer-home.mp4" type="video/mp4" />
+        <source src="/videos/video_2026-12-03_19-38-29.mp4" type="video/mp4" />
         Your browser does not support the video element.
       </video>
     </div>
