@@ -636,3 +636,20 @@ main small,main .eyebrow,main .tag,main .badge,main [aria-label="breadcrumb"]{
   .home-video-copy p{max-width:none}
   .home-intro-video{border-radius:16px}
 }
+
+
+/* Student profile card */
+.dashboard-profile-card{background:#fff;border:1px solid #e9e7f1;border-radius:20px;padding:22px 24px;margin:22px 0;box-shadow:0 8px 28px rgba(34,25,65,.04)}
+.dashboard-profile-summary{display:flex;align-items:center;gap:16px}
+.dashboard-profile-avatar{width:54px;height:54px;flex:0 0 54px;border-radius:50%;display:grid;place-items:center;background:#eee9ff;color:#5b45a5;font-size:23px;font-weight:750}
+.dashboard-profile-details{min-width:0;flex:1}
+.dashboard-profile-details h2{font-size:19px;margin:4px 0}
+.dashboard-profile-details p{margin:0;color:#686477;overflow-wrap:anywhere}
+.dashboard-profile-details small{display:block;margin-top:4px;color:#8a8597}
+.dashboard-profile-edit{border:1px solid #ded9ed;background:#fff;color:#4f3e86;padding:10px 16px;border-radius:10px;font-weight:650;cursor:pointer}
+.dashboard-profile-form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px;padding-top:20px;border-top:1px solid #eeecf3}
+.dashboard-profile-form label{display:grid;gap:7px;color:#514c60;font-size:13px;font-weight:650}
+.dashboard-profile-form input,.dashboard-profile-form select{width:100%;min-width:0;border:1px solid #dedbe7;border-radius:10px;padding:12px;background:#fff;color:#252238;font:inherit}
+.dashboard-profile-form button{align-self:end;min-height:43px}
+.dashboard-profile-message{margin:12px 0 0;color:#514080;font-size:14px}
+@media(max-width:700px){.dashboard-profile-card{padding:18px}.dashboard-profile-summary{align-items:flex-start;flex-wrap:wrap}.dashboard-profile-details{flex:1 1 calc(100% - 75px)}.dashboard-profile-edit{margin-left:70px}.dashboard-profile-form{grid-template-columns:1fr}.dashboard-profile-form button{width:100%}}
