@@ -1223,3 +1223,35 @@ td,th{border-bottom:1px solid #ececf3;padding:12px 14px}
 .career-test-page .career-test-body .muted{color:#77788d}
 @media(max-width:850px){.career-guide-hero-grid{gap:20px}.career-guide-orbit.orbit-one{width:275px;height:275px}.career-guide-orbit.orbit-two{width:210px;height:210px}.career-guide-filters{grid-template-columns:1fr 1.4fr}.career-guide-filters .btn{grid-column:1/-1;justify-self:start}}
 @media(max-width:700px){.career-guide-hero{padding:52px 0 45px}.career-guide-hero-grid{grid-template-columns:1fr;gap:22px}.career-guide-hero h1{font-size:clamp(43px,10vw,58px);letter-spacing:-2px}.career-guide-hero-grid>div:first-child>p{font-size:14px}.career-guide-visual{min-height:285px}.career-guide-float{right:0}.career-guide-principles>.container{display:grid;grid-template-columns:1fr 1fr;gap:13px}.career-guide-heading{align-items:flex-start}.career-guide-grid{grid-template-columns:1fr}.career-guide-filters{grid-template-columns:1fr}.career-guide-filters .btn{grid-column:auto;width:100%}.career-guide-next{align-items:flex-start;flex-direction:column;padding:25px}.career-guide-next .btn{width:100%}.career-test-hero{padding:40px 0 45px}.career-test-hero h1{font-size:clamp(36px,9vw,49px);letter-spacing:-1.7px}.career-test-panel{padding:18px!important}.career-test-panel section{padding:15px!important}}
+
+
+/* Detailed career roadmap planner */
+.roadmap-plan-card{padding:clamp(18px,3vw,30px);border:1px solid #e7e6f1;border-radius:20px;background:#fff;box-shadow:0 10px 30px #211d5c08}
+.roadmap-section-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:20px}
+.roadmap-section-heading h2{margin:10px 0 6px;color:#302e4b;font-size:clamp(24px,3vw,32px);letter-spacing:-.8px}
+.roadmap-section-heading p{max-width:620px;margin:0;font-size:12px}
+.roadmap-time-total{display:grid;justify-items:center;min-width:80px;padding:12px;border-radius:14px;background:#f0efff;color:#5147b9}
+.roadmap-time-total b{font-size:24px;line-height:1}
+.roadmap-time-total span{margin-top:5px;font-size:9px;font-weight:750}
+.roadmap-hours-control{display:grid;gap:7px;max-width:380px;margin:22px 0;color:#4e4d66;font-size:11px;font-weight:800}
+.roadmap-schedule-note{display:flex;gap:12px;align-items:center;margin:18px 0;padding:14px 16px;border:1px solid #e9e7f6;border-radius:12px;background:#f8f7ff;color:#5b5681;font-size:11px}
+.roadmap-schedule-note b{flex:none;color:#5046b5}
+.roadmap-week-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.roadmap-week-card{padding:19px;border:1px solid #e9e8f1;border-radius:16px;background:#fff}
+.roadmap-week-top{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.roadmap-week-top>span{color:#6459d6;font-size:9px;font-weight:900;letter-spacing:1px}
+.roadmap-week-top small{color:#8b899f;font-size:9px}
+.roadmap-week-card h3{margin:13px 0 17px;color:#302e4b;font-size:19px;letter-spacing:-.4px}
+.roadmap-plan-block{margin-top:13px}
+.roadmap-plan-block>b,.roadmap-plan-output>b,.roadmap-resource>b{color:#6258c7;font-size:9px;font-weight:900;letter-spacing:.7px;text-transform:uppercase}
+.roadmap-plan-block p,.roadmap-plan-output p{margin:5px 0 0;color:#707087;font-size:11px;line-height:1.75}
+.roadmap-plan-output{margin-top:14px;padding:13px;border-radius:11px;background:#f3f2ff}
+.roadmap-plan-output p{color:#514d70}
+.roadmap-resource{display:grid;gap:6px;margin-top:14px;padding-top:12px;border-top:1px solid #eeeef4}
+.roadmap-resource span{color:#77768b;font-size:10px;line-height:1.6}
+.roadmap-next-90{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:20px;padding:17px;border:1px solid #e8e6f4;border-radius:13px;background:#fbfaff}
+.roadmap-next-90 b{color:#373550;font-size:12px}
+.roadmap-next-90 p{max-width:690px;margin:6px 0 0;color:#77768b;font-size:11px;line-height:1.7}
+.roadmap-next-90>a{flex:none;color:#5b50c7;font-size:11px;font-weight:800}
+@media(max-width:700px){.roadmap-section-heading{align-items:flex-start}.roadmap-week-grid{grid-template-columns:1fr}.roadmap-schedule-note{align-items:flex-start;flex-direction:column;gap:5px}.roadmap-next-90{align-items:flex-start;flex-direction:column}}
+@media print{.roadmap-plan-card{box-shadow:none!important}.roadmap-week-card{break-inside:avoid}.roadmap-next-90>a{display:none!important}}
