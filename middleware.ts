@@ -12,7 +12,7 @@ export async function middleware(req:NextRequest){
   if(path.startsWith("/counsellor")&&(!s||!["admin","counsellor"].includes(s.role)))return NextResponse.redirect(new URL("/login?next=/counsellor",req.url));
   if(path.startsWith("/employee")&&(!s||!["admin","employee","teacher"].includes(s.role)))return NextResponse.redirect(new URL("/dashboard?denied=1",req.url));
   if((path.startsWith("/notifications")||path.startsWith("/service-orders"))&&!s)return NextResponse.redirect(new URL("/login?next="+path,req.url));
-  if(path.startsWith("/dashboard")||path.startsWith("/teacher")||path.startsWith("/employee"))if(!s)return NextResponse.redirect(new URL("/login",req.url));
+  if((path.startsWith("/teacher")||path.startsWith("/employee"))&&!s)return NextResponse.redirect(new URL("/login",req.url));
   return NextResponse.next()
 }
 export const config={matcher:["/","/admin/:path*","/dashboard/:path*","/teacher/:path*","/employee/:path*","/employer/:path*","/counsellor/:path*","/notifications/:path*","/service-orders/:path*"]};
