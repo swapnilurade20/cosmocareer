@@ -98,7 +98,7 @@ export default function Dashboard(){
 
   <section className="dashboard-section"><div className="dashboard-section-heading"><div><span className="dashboard-kicker">YOUR NEXT STEP</span><h2>Grow beyond the classroom</h2><p>Tools and guidance to help you move forward.</p></div></div>
    <div className="dashboard-tools-grid">
-    <a className="dashboard-tool-card" href="/resume-builder"><span className="tool-icon blue-stat">▤</span><div><h3>Resume & portfolio builder</h3><p>Create a professional resume and showcase your projects.</p><b>Build your resume →</b></div></a>
+    <a className="dashboard-tool-card" href={demoMode?"/demo-resume-builder":"/resume-builder"}><span className="tool-icon blue-stat">▤</span><div><h3>Resume & portfolio builder</h3><p>Create a professional resume and showcase your projects.</p><b>Build your resume →</b></div></a>
     <a className="dashboard-tool-card" href="/career-test"><span className="tool-icon lavender-stat">⌕</span><div><h3>Career discovery</h3><p>Explore career directions and understand your strengths.</p><b>Take career test →</b></div></a>
     <a className="dashboard-tool-card" href="/placement-support"><span className="tool-icon peach-stat">↗</span><div><h3>Placement preparation</h3><p>Prepare your resume, practise interviews and explore opportunities.</p><b>View support →</b></div></a>
     <a className="dashboard-tool-card" href="/career-guide"><span className="tool-icon mint-stat">◎</span><div><h3>Career guide</h3><p>Explore roles, skills and practical next steps.</p><b>Explore guide →</b></div></a>
