@@ -25,6 +25,8 @@ const questions:Question[]=[
 export default function VideoEditingQuizPage(){
  const [answers,setAnswers]=useState<Record<number,Answer>>({});
  const [submitted,setSubmitted]=useState(false);
+ const [saving,setSaving]=useState(false);
+ const [saveMessage,setSaveMessage]=useState("");
  const score=useMemo(()=>questions.reduce((total,q,i)=>{
   const answer=answers[i];
   if(q.kind==="multi"){
@@ -45,6 +47,7 @@ export default function VideoEditingQuizPage(){
   });
  };
  const reset=()=>{setAnswers({});setSubmitted(false);};
+ const submitQuiz=async()=>{setSaving(true);setSaveMessage("");try{const normalized=questions.map((q,i)=>{const answer=answers[i];if(q.kind==="multi")return Array.isArray(answer)?answer:[];if(q.kind==="boolean")return [answer===true?0:1];return typeof answer==="number"?[answer]:[]});const r=await fetch("/api/learning/assessment-results",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({assessmentSlug:"video-editing",answers:normalized})});const d=await r.json();if(!r.ok)throw new Error(d.error||"Your result could not be saved.");setSaveMessage("Result saved to your Student Dashboard.");}catch(e){setSaveMessage(e instanceof Error&&e.message==="Sign in required."?"Sign in to save this result to your Student Dashboard.":e instanceof Error?e.message:"Unable to save result.");}finally{setSubmitted(true);setSaving(false);}};
  return <main className="section"><div className="container" style={{maxWidth:900}}>
   <Link href="/courses/video-editing" className="muted">← Back to Video Editing course</Link>
   <div style={{marginTop:24,marginBottom:28}}>
@@ -82,12 +85,13 @@ export default function VideoEditingQuizPage(){
     </div>}
    </section>;
   })}
-  {!submitted?<button className="btn primary" disabled={Object.keys(answers).length!==questions.length} onClick={()=>setSubmitted(true)} style={{width:"100%",justifyContent:"center",padding:16}}>Submit quiz</button>:<section className="card" style={{padding:24,textAlign:"center"}}>
+  {!submitted?<button className="btn primary" disabled={Object.keys(answers).length!==questions.length} onClick={submitQuiz} style={{width:"100%",justifyContent:"center",padding:16}}>{saving?"Saving result…":"Submit quiz"}</button>:<section className="card" style={{padding:24,textAlign:"center"}}>
    <span className="tag">QUIZ RESULT</span><h2 style={{fontSize:34,margin:"12px 0"}}>{score}/{questions.length}</h2>
    <p style={{fontSize:18,fontWeight:700,color:score>=6?"#15803d":"#b45309"}}>{score>=6?"Congratulations! You passed.":"Keep practising and try again."}</p>
    <p className="muted">Your score: {score*10}% · Passing score: 60%</p>
    <button className="btn primary" onClick={reset}>Retake quiz</button>
   </section>}
-  <p className="muted" style={{fontSize:13,marginTop:18}}>Demo assessment: this version checks answers in your browser. Results are not yet saved to a student account.</p>
+  {saveMessage&&<p role="status" className="muted" style={{fontSize:14,marginTop:16}}>{saveMessage} {saveMessage.startsWith("Sign in")&&<Link href="/login">Sign in</Link>}</p>}
+ <p className="muted" style={{fontSize:13,marginTop:18}}>Your result is saved to your student account when you are signed in. Guest attempts remain local to this browser.</p>
  </div></main>;
 }
