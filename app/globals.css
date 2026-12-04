@@ -1141,3 +1141,85 @@ td,th{border-bottom:1px solid #ececf3;padding:12px 14px}
 @media(max-width:950px){.course-outcome-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.course-stage-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.course-detail-hero-grid{gap:25px}.course-price-facts{gap:14px}.course-faq-grid{gap:30px}}
 @media(max-width:700px){.course-detail-hero{padding:42px 0 48px}.course-detail-hero-grid{grid-template-columns:1fr}.course-detail-copy h1{font-size:clamp(42px,10vw,56px);letter-spacing:-2px}.course-hero-visual{min-height:280px}.course-hero-visual>img{height:245px}.course-visual-orbit{width:260px;height:260px}.course-visual-note{right:0;bottom:0}.course-price-inner{align-items:flex-start;flex-direction:column}.course-price-facts{width:100%;justify-content:space-between}.course-price-inner>.btn{width:100%}.course-skills-grid,.course-roles-grid{grid-template-columns:1fr;gap:28px}.course-stage-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.course-faq-grid{grid-template-columns:1fr;gap:25px}.course-placement-band>.container{align-items:flex-start;flex-direction:column}.course-placement-btn{width:100%;text-align:center;justify-content:center}.course-learning-grid{grid-template-columns:1fr}.course-outcome-grid article{min-height:160px}}
 @media(max-width:420px){.course-outcome-grid{grid-template-columns:1fr}.course-stage-grid{grid-template-columns:1fr}.course-detail-copy h1{font-size:41px}.course-hero-actions{align-items:flex-start;flex-direction:column}.course-video-placeholder{align-items:flex-start;flex-direction:column}.course-video-placeholder img{width:85px;height:70px}}
+
+
+/* Career discovery and career guide refresh */
+.career-guide-page,.career-test-page{overflow:hidden;background:#fff}
+.career-guide-hero{position:relative;overflow:hidden;padding:76px 0 68px;background:radial-gradient(circle at 80% 20%,rgba(121,108,245,.25),transparent 29%),linear-gradient(118deg,#191831,#282250 60%,#403681);color:#fff}
+.career-guide-hero-grid{display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:50px;min-height:385px}
+.career-guide-hero h1{margin:20px 0;font-size:clamp(48px,5.7vw,70px);line-height:1.02;letter-spacing:-3px}
+.career-guide-hero h1 span{color:#c7c0ff}
+.career-guide-hero-grid>div:first-child>p{max-width:560px;color:#d5d1e9;font-size:16px;line-height:1.9}
+.career-guide-hero-actions{display:flex;align-items:center;gap:20px;flex-wrap:wrap;margin-top:27px}
+.career-guide-text-link{color:#e2deff;font-size:12px;font-weight:750}
+.career-guide-proof{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin-top:35px;color:#cbc7e2;font-size:10px}
+.career-guide-proof i{width:4px;height:4px;border-radius:50%;background:#958ce5}
+.career-guide-visual{position:relative;min-height:340px;display:grid;place-items:center}
+.career-guide-orbit{position:absolute;border:1px solid #ffffff25;border-radius:50%}
+.career-guide-orbit.orbit-one{width:320px;height:320px}
+.career-guide-orbit.orbit-two{width:245px;height:245px;border-style:dashed}
+.career-guide-visual-card{position:relative;z-index:1;width:min(100%,340px);padding:30px;border:1px solid #ffffff45;border-radius:20px;background:linear-gradient(145deg,#fff,#f5f3ff);color:#2d2a4b;box-shadow:0 25px 65px #09091f66;transform:rotate(2deg)}
+.career-guide-visual-card>small{color:#7166d9;font-size:8px;font-weight:900;letter-spacing:1.5px}
+.career-guide-visual-card>strong{display:block;margin:16px 0 25px;font-size:37px;line-height:1.03;letter-spacing:-1.5px}
+.career-guide-visual-card>div{display:flex;gap:7px}
+.career-guide-visual-card>div span{flex:1;padding:9px 5px;border-radius:9px;background:#efedff;color:#5d52c8;text-align:center;font-size:9px;font-weight:800}
+.career-guide-visual-card>p{margin:17px 0 0;color:#828096;font-size:10px}
+.career-guide-float{position:absolute;z-index:2;right:-5px;bottom:42px;padding:12px 15px;border:1px solid #ffffff45;border-radius:12px;background:#fff;color:#514b83;box-shadow:0 12px 30px #09091f40;font-size:10px;font-weight:800}
+.career-guide-principles{border-bottom:1px solid #ededf4}
+.career-guide-principles>.container{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:21px;padding-bottom:21px}
+.career-guide-principles span{color:#77778c;font-size:11px;font-weight:650}
+.career-guide-principles b{margin-right:7px;color:#6459d6;font-size:10px}
+.career-guide-directory{background:#f8f8fc}
+.career-guide-heading{display:flex;align-items:end;justify-content:space-between;gap:25px;margin-bottom:28px}
+.career-guide-heading h2{margin:11px 0 8px;color:#292741;font-size:clamp(30px,3.5vw,43px);letter-spacing:-1.5px}
+.career-guide-heading p{margin:0;color:#77798d;font-size:13px;line-height:1.8}
+.career-guide-count{color:#6257d5;font-size:28px;font-weight:900}
+.career-guide-count small{display:block;color:#9291a3;font-size:8px;letter-spacing:1.3px}
+.career-guide-filters{display:grid;grid-template-columns:1fr 1.5fr auto;align-items:end;gap:13px;padding:18px;border:1px solid #e8e7f2;border-radius:16px;background:#fff;box-shadow:0 6px 20px #1b194008}
+.career-guide-filters label{display:grid;gap:7px;color:#53536c;font-size:10px;font-weight:800}
+.career-guide-filters input,.career-guide-filters select{width:100%;min-height:45px;padding:10px 12px;border:1px solid #dedfeb;border-radius:10px;background:#fff;color:#30304a;font-size:12px}
+.career-guide-filters .btn{min-height:44px}
+.career-guide-results{margin:18px 0;color:#88879a;font-size:10px}
+.career-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.career-guide-card{padding:23px;border:1px solid #e8e8f0;border-radius:18px;background:#fff;box-shadow:0 6px 22px #1b194008;transition:transform .2s,border-color .2s,box-shadow .2s}
+.career-guide-card:hover{transform:translateY(-3px);border-color:#d7d3ff;box-shadow:0 15px 35px #211d5c0d}
+.career-guide-card-top{display:flex;align-items:center;gap:10px}
+.career-guide-icon{width:42px;height:42px;display:grid;place-items:center;border-radius:12px;font-size:19px;font-weight:800}
+.career-guide-icon.lavender{background:#efedff;color:#5c51cd}.career-guide-icon.peach{background:#fff0e7;color:#c17a4e}.career-guide-icon.mint{background:#e7f5ef;color:#378b69}.career-guide-icon.blue{background:#eaf1ff;color:#4d75bf}
+.career-guide-field-label{color:#9291a3;font-size:8px;font-weight:900;letter-spacing:1.1px}
+.career-guide-save{margin-left:auto;padding:8px 10px;border:1px solid #e7e6f0;border-radius:9px;background:#fff;color:#5e55bd;font-size:10px;font-weight:800;cursor:pointer}
+.career-guide-save.is-saved{border-color:#d9d5ff;background:#f1efff}
+.career-guide-card h3{margin:17px 0 13px;color:#34324e;font-size:21px;letter-spacing:-.5px}
+.career-guide-role-list{display:flex;flex-wrap:wrap;gap:7px;min-height:65px}
+.career-guide-role-list span,.career-guide-skill-list span{padding:7px 10px;border:1px solid #ecebf4;border-radius:30px;background:#f8f8fc;color:#55556e;font-size:10px}
+.career-guide-card-detail{margin-top:17px;padding-top:14px;border-top:1px solid #efeff4}
+.career-guide-card-detail>b,.career-guide-first-step>b{color:#6b62cb;font-size:9px;font-weight:900;letter-spacing:.7px;text-transform:uppercase}
+.career-guide-card-detail p,.career-guide-first-step p{margin:7px 0 0;color:#77788d;font-size:11px;line-height:1.75}
+.career-guide-skill-list{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.career-guide-first-step{margin-top:15px;padding:14px;border-radius:12px;background:#f6f5ff}
+.career-guide-first-step p{margin-bottom:0;color:#5e5c78}
+.career-guide-empty{padding:40px;border:1px dashed #d7d5e7;border-radius:17px;background:#fff;text-align:center}
+.career-guide-empty h3{color:#34324e}.career-guide-empty p{color:#77788d;font-size:12px}
+.career-guide-next{display:flex;align-items:center;justify-content:space-between;gap:25px;margin-top:50px;padding:30px 34px;border:1px solid #e9e7f5;border-radius:19px;background:linear-gradient(110deg,#f0efff,#fff)}
+.career-guide-next h2{margin:9px 0;font-size:24px;letter-spacing:-.7px;color:#302e4b}
+.career-guide-next p{max-width:630px;margin:0;color:#77788d;font-size:12px;line-height:1.8}
+.career-guide-disclaimer{max-width:900px;margin:22px auto 0;color:#8b8a9b;font-size:10px;line-height:1.8}
+.career-test-hero{padding:55px 0 62px;background:radial-gradient(circle at 85% 15%,rgba(132,120,255,.23),transparent 28%),linear-gradient(118deg,#191831,#292352 62%,#403681);color:#fff}
+.career-test-hero .container{max-width:1000px}
+.career-test-hero h1{max-width:800px;margin:18px 0;font-size:clamp(38px,5vw,60px);line-height:1.06;letter-spacing:-2.4px}
+.career-test-hero .tag{display:inline-flex;padding:8px 11px;border:1px solid #ffffff30;border-radius:30px;background:#ffffff12;color:#dcd7ff;font-size:9px;letter-spacing:1px}
+.career-test-hero p{max-width:720px;color:#d4d1e8;font-size:15px;line-height:1.85}
+.career-test-hero p:last-child{display:inline-flex;margin-top:10px;padding:9px 12px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff0c;color:#dcd7f3!important;font-size:10px!important}
+.career-test-body{background:#f7f7fc}
+.career-test-shell{max-width:900px!important}
+.career-test-panel{padding:clamp(20px,4vw,34px);border:1px solid #e7e7f0;border-radius:20px;background:#fff;box-shadow:0 12px 35px #1b19400b}
+.career-test-panel section{transition:border-color .18s,background .18s}
+.career-test-panel section:focus-within{border-color:#c9c4ff!important;background:#fcfbff!important}
+.career-test-panel h2{color:#33314d}
+.career-test-panel button[aria-pressed=true]{border-color:#655be0!important;background:#f0efff!important;color:#5147b9!important;box-shadow:0 0 0 3px #655be014}
+.career-test-panel button:disabled{opacity:.45;cursor:not-allowed}
+.career-test-panel .tag{background:#efedff;color:#5c51cd}
+.career-test-page .career-test-body>.container>h2{color:#34324e}
+.career-test-page .career-test-body .muted{color:#77788d}
+@media(max-width:850px){.career-guide-hero-grid{gap:20px}.career-guide-orbit.orbit-one{width:275px;height:275px}.career-guide-orbit.orbit-two{width:210px;height:210px}.career-guide-filters{grid-template-columns:1fr 1.4fr}.career-guide-filters .btn{grid-column:1/-1;justify-self:start}}
+@media(max-width:700px){.career-guide-hero{padding:52px 0 45px}.career-guide-hero-grid{grid-template-columns:1fr;gap:22px}.career-guide-hero h1{font-size:clamp(43px,10vw,58px);letter-spacing:-2px}.career-guide-hero-grid>div:first-child>p{font-size:14px}.career-guide-visual{min-height:285px}.career-guide-float{right:0}.career-guide-principles>.container{display:grid;grid-template-columns:1fr 1fr;gap:13px}.career-guide-heading{align-items:flex-start}.career-guide-grid{grid-template-columns:1fr}.career-guide-filters{grid-template-columns:1fr}.career-guide-filters .btn{grid-column:auto;width:100%}.career-guide-next{align-items:flex-start;flex-direction:column;padding:25px}.career-guide-next .btn{width:100%}.career-test-hero{padding:40px 0 45px}.career-test-hero h1{font-size:clamp(36px,9vw,49px);letter-spacing:-1.7px}.career-test-panel{padding:18px!important}.career-test-panel section{padding:15px!important}}
