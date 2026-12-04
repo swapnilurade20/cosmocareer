@@ -1255,3 +1255,17 @@ td,th{border-bottom:1px solid #ececf3;padding:12px 14px}
 .roadmap-next-90>a{flex:none;color:#5b50c7;font-size:11px;font-weight:800}
 @media(max-width:700px){.roadmap-section-heading{align-items:flex-start}.roadmap-week-grid{grid-template-columns:1fr}.roadmap-schedule-note{align-items:flex-start;flex-direction:column;gap:5px}.roadmap-next-90{align-items:flex-start;flex-direction:column}}
 @media print{.roadmap-plan-card{box-shadow:none!important}.roadmap-week-card{break-inside:avoid}.roadmap-next-90>a{display:none!important}}
+
+
+/* Career roadmap: related career exploration */
+.roadmap-suggestion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:18px}
+.roadmap-suggestion-card{border:1px solid #e6e7ef;border-radius:16px;padding:18px;background:linear-gradient(145deg,#fff,#fafaff);display:flex;flex-direction:column;align-items:flex-start}
+.roadmap-suggestion-number{font-size:11px;font-weight:850;letter-spacing:.06em;color:#625ce7}
+.roadmap-suggestion-card h3{font-size:19px;margin:10px 0 7px}
+.roadmap-suggestion-card p{font-size:13px;line-height:1.65;color:#667085;margin:0 0 14px}
+.roadmap-suggestion-card>b{font-size:13px;margin-bottom:8px}
+.roadmap-skill-chips{display:flex;flex-wrap:wrap;gap:6px}
+.roadmap-skill-chips span{font-size:11px;padding:5px 8px;border-radius:30px;background:#f0efff;color:#5146b8;font-weight:650}
+.roadmap-suggestion-step{margin-top:auto;padding:12px;background:#f7f7fb;border-radius:10px;width:100%;margin-top:15px}
+.roadmap-suggestion-step b{font-size:12px}
+.roadmap-suggestion-step p{margin:4px 0 0}
