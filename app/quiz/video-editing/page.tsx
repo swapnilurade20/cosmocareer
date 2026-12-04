@@ -85,7 +85,7 @@ export default function VideoEditingQuizPage(){
     </div>}
    </section>;
   })}
-  {!submitted?<button className="btn primary" disabled={Object.keys(answers).length!==questions.length} onClick={submitQuiz} style={{width:"100%",justifyContent:"center",padding:16}}>{saving?"Saving result…":"Submit quiz"}</button>:<section className="card" style={{padding:24,textAlign:"center"}}>
+  {!submitted?<button className="btn primary" disabled={saving||Object.keys(answers).length!==questions.length} onClick={submitQuiz} style={{width:"100%",justifyContent:"center",padding:16}}>{saving?"Saving result…":"Submit quiz"}</button>:<section className="card" style={{padding:24,textAlign:"center"}}>
    <span className="tag">QUIZ RESULT</span><h2 style={{fontSize:34,margin:"12px 0"}}>{score}/{questions.length}</h2>
    <p style={{fontSize:18,fontWeight:700,color:score>=6?"#15803d":"#b45309"}}>{score>=6?"Congratulations! You passed.":"Keep practising and try again."}</p>
    <p className="muted">Your score: {score*10}% · Passing score: 60%</p>
