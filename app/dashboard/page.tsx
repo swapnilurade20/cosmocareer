@@ -102,6 +102,7 @@ export default function Dashboard(){
     <a className="dashboard-tool-card" href="/career-test"><span className="tool-icon lavender-stat">⌕</span><div><h3>Career discovery</h3><p>Explore career directions and understand your strengths.</p><b>Take career test →</b></div></a>
     <a className="dashboard-tool-card" href="/placement-support"><span className="tool-icon peach-stat">↗</span><div><h3>Placement preparation</h3><p>Prepare your resume, practise interviews and explore opportunities.</p><b>View support →</b></div></a>
     <a className="dashboard-tool-card" href="/career-guide"><span className="tool-icon mint-stat">◎</span><div><h3>Career guide</h3><p>Explore roles, skills and practical next steps.</p><b>Explore guide →</b></div></a>
+    <a className="dashboard-tool-card" href="/career-roadmap"><span className="tool-icon peach-stat">↗</span><div><h3>Career roadmap & skill gaps</h3><p>Rate your skills and build a practical plan for your target role.</p><b>Build my roadmap →</b></div></a>
    </div>
   </section>
 
