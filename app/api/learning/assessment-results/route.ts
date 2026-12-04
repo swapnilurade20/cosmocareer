@@ -1,5 +1,4 @@
 import {NextRequest,NextResponse} from "next/server";
-import mongoose from "mongoose";
 import {requireLearner} from "@/lib/learner";
 import Course from "@/models/Course";
 import CourseAssessmentAttempt from "@/models/CourseAssessmentAttempt";
@@ -25,7 +24,7 @@ export async function POST(req:NextRequest){
  const course=await Course.findOne({slug:assessment.courseSlug}).select("_id title slug").lean();
  if(!course)return NextResponse.json({error:"Course record was not found. Please contact support."},{status:404});
  const score=assessment.answers.reduce((total,correct,index)=>{
-  const selected=[...answers[index] as number[]].sort((a,b)=>a-b);
+  const selected=[...(answers[index] as number[])].sort((a,b)=>a-b);
   const expected=[...correct].sort((a,b)=>a-b);
   return total+(selected.length===expected.length&&selected.every((value,i)=>value===expected[i])?1:0);
  },0);
