@@ -12,6 +12,7 @@ type Notice={_id:string;title?:string;message?:string;body?:string;createdAt?:st
 
 export default function Dashboard(){
  const [user,setUser]=useState<Account|null>(null);
+ const [demoMode,setDemoMode]=useState(false);
  const [enrollments,setEnrollments]=useState<Enrollment[]>([]);
  const [progress,setProgress]=useState<Progress[]>([]);
  const [certificates,setCertificates]=useState<Certificate[]>([]);
@@ -29,7 +30,7 @@ export default function Dashboard(){
 
  useEffect(()=>{let active=true;(async()=>{try{
   const me=await fetch("/api/auth/me",{cache:"no-store"});
-  if(!me.ok){router.replace("/login");return}
+  if(!me.ok){setDemoMode(true);setUser({name:"Demo Student",email:"demo@cosmocareer.local",role:"student",preferredLanguage:"en"});return}
   const md=await me.json();if(!active)return;setUser(md.user);setProfileName(md.user.name||"");setProfilePhone(md.user.phone||"");setProfileLanguage(md.user.preferredLanguage||"en");
   if(md.user.role==="student"){
    const [er,cr,nr]=await Promise.all([
@@ -54,7 +55,7 @@ export default function Dashboard(){
  if(user.role!=="student"){
   const destination=user.role==="admin"?"/admin":user.role==="employer"?"/employer":user.role==="teacher"?"/teacher":user.role==="counsellor"?"/counsellor":"/employee";
   const roleLabel=user.role==="admin"?"Administrator":user.role==="employer"?"Employer":"Team account";
-  return <main className="student-dashboard"><div className="container dashboard-shell"><section className="dashboard-welcome"><div><span className="dashboard-kicker">{roleLabel}</span><h1>Welcome, {user.name}</h1><p>Your CosmoCareer workspace is ready.</p></div><button className="btn dashboard-logout" onClick={logout}>Sign out</button></section><section className="dashboard-empty"><div className="dashboard-feature-icon">✦</div><h2>Continue to your workspace</h2><p>Open your role-specific tools and manage your work from one place.</p><a className="btn primary" href={destination}>Open {user.role} workspace <span>→</span></a></section></div></main>;
+  return <main className="student-dashboard"><div className="container dashboard-shell"><section className="dashboard-welcome"><div><span className="dashboard-kicker">{roleLabel}</span><h1>Welcome, {user.name}</h1><p>Your CosmoCareer workspace is ready.</p></div>{!demoMode&&<button className="btn dashboard-logout" onClick={logout}>Sign out</button>}</section><section className="dashboard-empty"><div className="dashboard-feature-icon">✦</div><h2>Continue to your workspace</h2><p>Open your role-specific tools and manage your work from one place.</p><a className="btn primary" href={destination}>Open {user.role} workspace <span>→</span></a></section></div></main>;
  }
 
  return <main className="student-dashboard"><div className="container dashboard-shell">
@@ -64,7 +65,8 @@ export default function Dashboard(){
    <div className="dashboard-decoration dashboard-decoration-one"/><div className="dashboard-decoration dashboard-decoration-two"/>
   </section>
   <section className="dashboard-profile-card">
-   <div className="dashboard-profile-summary"><div className="dashboard-profile-avatar">{(user.name||"S").trim().charAt(0).toUpperCase()}</div><div className="dashboard-profile-details"><span className="dashboard-kicker">STUDENT PROFILE</span><h2>{user.name}</h2><p>{user.email}</p><small>{user.phone||"Add your phone number"} · {user.preferredLanguage==="hi"?"Hindi":"English"} preference</small></div><button className="btn dashboard-profile-edit" type="button" onClick={()=>{setProfileMessage("");setProfileOpen(v=>!v)}}>{profileOpen?"Close":"Edit profile"}</button></div>
+   {demoMode&&<div className="dashboard-error" role="status">Preview mode — you can explore the student dashboard without creating an account. Account-specific actions are disabled.</div>}
+   <div className="dashboard-profile-summary"><div className="dashboard-profile-avatar">{(user.name||"S").trim().charAt(0).toUpperCase()}</div><div className="dashboard-profile-details"><span className="dashboard-kicker">STUDENT PROFILE</span><h2>{user.name}</h2><p>{user.email}</p><small>{user.phone||"Add your phone number"} · {user.preferredLanguage==="hi"?"Hindi":"English"} preference</small></div>{!demoMode&&<button className="btn dashboard-profile-edit" type="button" onClick={()=>{setProfileMessage("");setProfileOpen(v=>!v)}}>{profileOpen?"Close":"Edit profile"}</button>}</div>
    {profileOpen&&<form className="dashboard-profile-form" onSubmit={saveProfile}>
     <label>Full name<input value={profileName} onChange={e=>setProfileName(e.target.value)} required minLength={2} maxLength={100}/></label>
     <label>Phone number<input value={profilePhone} onChange={e=>setProfilePhone(e.target.value)} inputMode="tel" maxLength={20} placeholder="Your contact number"/></label>
