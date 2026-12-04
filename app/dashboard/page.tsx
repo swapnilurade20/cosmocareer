@@ -9,6 +9,7 @@ type Enrollment={_id:string;courseId:Course;enrolledAt?:string};
 type Progress={_id:string;completed:number;lessonsStarted:number};
 type Certificate={certificateNumber:string;issuedAt:string;status:string;course?:{title:string};verificationUrl:string};
 type Notice={_id:string;title?:string;message?:string;body?:string;createdAt?:string;readAt?:string};
+type AssessmentResult={_id:string;assessmentTitle:string;courseSlug:string;score:number;totalQuestions:number;scorePercent:number;passed:boolean;submittedAt:string};
 
 export default function Dashboard(){
  const [user,setUser]=useState<Account|null>(null);
@@ -16,6 +17,7 @@ export default function Dashboard(){
  const [enrollments,setEnrollments]=useState<Enrollment[]>([]);
  const [progress,setProgress]=useState<Progress[]>([]);
  const [certificates,setCertificates]=useState<Certificate[]>([]);
+ const [assessmentResults,setAssessmentResults]=useState<AssessmentResult[]>([]);
  const [notices,setNotices]=useState<Notice[]>([]);
  const [unread,setUnread]=useState(0);
  const [loading,setLoading]=useState(true);
@@ -33,14 +35,15 @@ export default function Dashboard(){
   if(!me.ok){setDemoMode(true);setUser({name:"Demo Student",email:"demo@cosmocareer.local",role:"student",preferredLanguage:"en"});return}
   const md=await me.json();if(!active)return;setUser(md.user);setProfileName(md.user.name||"");setProfilePhone(md.user.phone||"");setProfileLanguage(md.user.preferredLanguage||"en");
   if(md.user.role==="student"){
-   const [er,cr,nr]=await Promise.all([
+   const [er,cr,nr,ar]=await Promise.all([
     fetch("/api/learning/enrollments",{cache:"no-store"}),
     fetch("/api/learning/certificates",{cache:"no-store"}),
-    fetch("/api/notifications",{cache:"no-store"})
+    fetch("/api/notifications",{cache:"no-store"}),
+    fetch("/api/learning/assessment-results",{cache:"no-store"})
    ]);
-   const [ed,cd,nd]=await Promise.all([er.json(),cr.json(),nr.json()]);
+   const [ed,cd,nd,ad]=await Promise.all([er.json(),cr.json(),nr.json(),ar.json()]);
    if(!er.ok)throw new Error(ed.error||"Could not load your courses.");
-   if(active){setEnrollments(ed.enrollments||[]);setProgress(ed.progress||[]);if(cr.ok)setCertificates(cd.certificates||[]);if(nr.ok){setNotices(nd.notifications||[]);setUnread(nd.unread||0)}}
+   if(active){setEnrollments(ed.enrollments||[]);setProgress(ed.progress||[]);if(cr.ok)setCertificates(cd.certificates||[]);if(nr.ok){setNotices(nd.notifications||[]);setUnread(nd.unread||0)}if(ar.ok)setAssessmentResults(ad.attempts||[])}
   }
  }catch(e){if(active)setError(e instanceof Error?e.message:"Unable to load your dashboard.")}finally{if(active)setLoading(false)}})();return()=>{active=false}},[router]);
 
@@ -81,6 +84,11 @@ export default function Dashboard(){
    <article className="dashboard-stat"><span className="dashboard-stat-icon peach-stat">✓</span><div><small>Lessons completed</small><strong>{completed}</strong></div></article>
    <article className="dashboard-stat"><span className="dashboard-stat-icon mint-stat">✧</span><div><small>Certificates earned</small><strong>{certificates.length}</strong></div></article>
    <article className="dashboard-stat"><span className="dashboard-stat-icon blue-stat">♧</span><div><small>Unread updates</small><strong>{unread}</strong></div></article>
+  </section>
+
+  <section className="dashboard-section">
+   <div className="dashboard-section-heading"><div><span className="dashboard-kicker">TEST YOUR KNOWLEDGE</span><h2>My MCQ results</h2><p>Your saved course assessment scores and pass status.</p></div><a className="dashboard-text-link" href="/courses">Explore courses <span>→</span></a></div>
+   {assessmentResults.length===0?<article className="dashboard-empty"><h3>No saved quiz results yet.</h3><p>Complete a course MCQ while signed in and your score will appear here.</p><a className="btn primary" href="/courses">Explore course assessments <span>→</span></a></article>:<div className="dashboard-course-grid">{assessmentResults.map(result=><article className="dashboard-course-card" key={result._id}><div className="dashboard-course-body"><div className="dashboard-course-meta"><span>{result.courseSlug.replaceAll("-"," ")}</span><span>{new Date(result.submittedAt).toLocaleDateString("en-IN")}</span></div><h3>{result.assessmentTitle}</h3><div className="dashboard-activity"><span>Score</span><b>{result.score}/{result.totalQuestions} · {result.scorePercent}%</b></div><div className="dashboard-activity-bar"><span style={{width:result.scorePercent+"%"}}/></div><p style={{fontWeight:700,color:result.passed?"#15803d":"#b45309",margin:"12px 0"}}>{result.passed?"Passed":"Not passed"} · Passing score 60%</p><a className="btn primary dashboard-course-button" href={"/quiz/"+result.courseSlug}>Retake assessment <span>→</span></a></div></article>)}</div>}
   </section>
 
   <section className="dashboard-section">
