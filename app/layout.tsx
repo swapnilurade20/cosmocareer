@@ -135,7 +135,7 @@ export default function RootLayout({
               <a href="/privacy">Privacy</a>
               <a href="/terms">Terms</a>
               <a href="/refund-policy">Refund policy</a>
-              <a href="/admin/workspace">Admin workspace</a>
+              <a href="/admin-preview">Admin preview</a>
             </div>
           </div>
           <div className="footer-bottom">
