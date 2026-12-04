@@ -8,7 +8,7 @@ const blank:Profile={headline:"",summary:"",location:"",phone:"",email:"",websit
 const field:React.CSSProperties={width:"100%",padding:"12px 13px",border:"1px solid #dedbea",borderRadius:10,background:"#fff",color:"#242238",marginTop:6};
 const label:React.CSSProperties={display:"block",fontSize:13,fontWeight:700,color:"#4d4960"};
 export default function ResumeBuilder(){
- const [data,setData]=useState<Profile>(blank);const [skillText,setSkillText]=useState("");const [loading,setLoading]=useState(true);const [saving,setSaving]=useState(false);const [message,setMessage]=useState("");const [error,setError]=useState("");
+ const [data,setData]=useState<Profile>(blank);const [skillText,setSkillText]=useState("");const [loading,setLoading]=useState(true);const [saving,setSaving]=useState(false);const [message,setMessage]=useState("");const [error,setError]=useState("");const [template,setTemplate]=useState<"classic"|"modern"|"compact">("classic");
  useEffect(()=>{(async()=>{try{const r=await fetch("/api/learning/resume",{cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Please sign in to use the resume builder.");setData({...blank,...d.profile});setSkillText((d.profile.skills||[]).join(", "))}catch(e){setError(e instanceof Error?e.message:"Unable to load resume")}finally{setLoading(false)}})()},[]);
  function update<K extends keyof Profile>(key:K,value:Profile[K]){setData(v=>({...v,[key]:value}))}
  type RowByKey={education:Education;experience:Experience;projects:Project};
@@ -37,8 +37,34 @@ export default function ResumeBuilder(){
    <label style={{display:"flex",alignItems:"center",gap:10,marginTop:10}}><input type="checkbox" checked={data.showPhone} onChange={e=>update("showPhone",e.target.checked)}/> Show my phone number on the public profile</label>
    {data.isPublic&&data.publicSlug&&<p style={{marginTop:12}}><a href={"/portfolio/"+data.publicSlug} target="_blank" rel="noreferrer">Preview public portfolio ↗</a></p>}
   </section>
+  <section className="card resume-preview" style={{marginBottom:18,padding:0,overflow:"hidden"}}>
+   <div className="no-print" style={{padding:18,borderBottom:"1px solid #eee",display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}>
+    <div><h2 style={{margin:0}}>7. Resume preview & templates</h2><p className="muted" style={{margin:"5px 0 0"}}>Choose a layout. The PDF button prints this formatted resume, not the editing form.</p></div>
+    <select aria-label="Resume template" value={template} onChange={e=>setTemplate(e.target.value as "classic"|"modern"|"compact")} style={{...field,width:"auto",minWidth:180,marginTop:0}}>
+     <option value="classic">Classic professional</option><option value="modern">Modern two-column</option><option value="compact">Compact ATS-friendly</option>
+    </select>
+   </div>
+   <article className={"resume-sheet resume-"+template} style={{padding:template==="compact"?28:36,color:"#202033",background:"#fff",minHeight:420}}>
+    <header style={{borderBottom:template==="modern"?"0":"2px solid #25233a",paddingBottom:16,marginBottom:18}}>
+     <h1 style={{fontSize:template==="compact"?27:32,margin:"0 0 5px",color:"#22213a"}}>{data.headline||"Your Name"}</h1>
+     <p style={{margin:"0 0 8px",fontWeight:600,color:"#5c5870"}}>{data.summary?"": "Professional headline / role"}</p>
+     <p style={{margin:0,fontSize:13,color:"#555"}}>{[data.location,data.email,data.phone,data.website,data.linkedin].filter(Boolean).join("  |  ")}</p>
+    </header>
+    <div className={template==="modern"?"resume-columns":""} style={template==="modern"?{display:"grid",gridTemplateColumns:"minmax(0,2fr) minmax(180px,1fr)",gap:24}:undefined}>
+     <div>
+      {data.summary&&<section style={{marginBottom:18}}><h2 style={{fontSize:15,textTransform:"uppercase",letterSpacing:1,borderBottom:"1px solid #ddd",paddingBottom:6}}>Professional summary</h2><p style={{whiteSpace:"pre-wrap",lineHeight:1.6,fontSize:14}}>{data.summary}</p></section>}
+      {data.experience.length>0&&<section style={{marginBottom:18}}><h2 style={{fontSize:15,textTransform:"uppercase",letterSpacing:1,borderBottom:"1px solid #ddd",paddingBottom:6}}>Experience</h2>{data.experience.map((x,i)=><div key={i} style={{marginBottom:12}}><b>{x.role}</b><p style={{margin:"2px 0",fontSize:13,color:"#5c5870"}}>{x.company}{x.period?" · "+x.period:""}</p><p style={{margin:0,fontSize:13,whiteSpace:"pre-wrap",lineHeight:1.5}}>{x.details}</p></div>)}</section>}
+      {data.education.length>0&&<section style={{marginBottom:18}}><h2 style={{fontSize:15,textTransform:"uppercase",letterSpacing:1,borderBottom:"1px solid #ddd",paddingBottom:6}}>Education</h2>{data.education.map((x,i)=><div key={i} style={{marginBottom:10}}><b>{x.qualification}</b><p style={{margin:"2px 0",fontSize:13,color:"#5c5870"}}>{x.institution}{x.year?" · "+x.year:""}</p>{x.details&&<p style={{margin:0,fontSize:13}}>{x.details}</p>}</div>)}</section>}
+      {data.projects.length>0&&<section style={{marginBottom:18}}><h2 style={{fontSize:15,textTransform:"uppercase",letterSpacing:1,borderBottom:"1px solid #ddd",paddingBottom:6}}>Projects</h2>{data.projects.map((x,i)=><div key={i} style={{marginBottom:10}}><b>{x.name}</b>{x.link&&<p style={{margin:"2px 0",fontSize:12}}>{x.link}</p>}<p style={{margin:0,fontSize:13,whiteSpace:"pre-wrap"}}>{x.details}</p></div>)}</section>}
+     </div>
+     <aside>
+      {skillText.split(",").map(x=>x.trim()).filter(Boolean).length>0&&<section style={{marginBottom:18}}><h2 style={{fontSize:15,textTransform:"uppercase",letterSpacing:1,borderBottom:"1px solid #ddd",paddingBottom:6}}>Skills</h2><p style={{fontSize:13,lineHeight:1.8}}>{skillText.split(",").map(x=>x.trim()).filter(Boolean).join(" · ")}</p></section>}
+     </aside>
+    </div>
+   </article>
+  </section>
   <div className="card" style={{display:"flex",justifyContent:"space-between",alignItems:"center",gap:12,flexWrap:"wrap"}}><div><b>Ready to use your resume?</b><p className="muted" style={{margin:"5px 0 0"}}>Save your work, then print or choose “Save as PDF” in the print window.</p></div><div style={{display:"flex",gap:9,flexWrap:"wrap"}}><button className="btn" style={{border:"1px solid #dedbea"}} onClick={()=>window.print()}>Preview / Download PDF</button><button className="btn primary" disabled={saving} onClick={save}>{saving?"Saving…":"Save resume"}</button></div></div>
  </div>
- <style jsx global>{`@media print{.site-header,.site-footer,button,a[href="/dashboard"],.tag{display:none!important}body{background:#fff!important}.section{padding:0!important;background:#fff!important}.container{width:100%!important;max-width:none!important}.card{box-shadow:none!important;border:0!important;break-inside:avoid;padding:12px!important;margin:0 0 8px!important}input,textarea{border:0!important;padding:2px!important;color:#111!important}h1{font-size:24px!important}h2{font-size:16px!important}}`}</style>
+ <style jsx global>{`@media print{body{background:#fff!important}.site-header,.site-footer,.no-print,.container>section:not(.resume-preview),.container>div:not(.resume-preview),.container>.card:not(.resume-preview){display:none!important}.section{padding:0!important;background:#fff!important}.container{width:100%!important;max-width:none!important}.resume-preview{display:block!important;box-shadow:none!important;border:0!important;padding:0!important;margin:0!important}.resume-sheet{padding:24px!important;min-height:0!important}.resume-columns{display:grid!important;grid-template-columns:minmax(0,2fr) minmax(160px,1fr)!important;gap:18px!important}h1{font-size:26px!important}}`}</style>
  </main>;
 }
