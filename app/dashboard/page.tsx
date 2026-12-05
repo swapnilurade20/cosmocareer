@@ -78,6 +78,14 @@ export default function Dashboard(){
    </form>}
    {profileMessage&&<p className="dashboard-profile-message" role="status">{profileMessage}</p>}
   </section>
+  <section className="dashboard-quick-start" aria-label="Quick actions">
+   <div className="dashboard-quick-heading"><span className="dashboard-kicker">YOUR NEXT MOVE</span><h2>Make progress today</h2><p>Pick one action and keep your momentum going.</p></div>
+   <div className="dashboard-quick-actions">
+    <a className="dashboard-quick-action dashboard-quick-primary" href={enrollments.find(e=>e.courseId)?"/learning/programme?courseId="+enrollments.find(e=>e.courseId)!.courseId._id:demoMode?"/demo-learning?course=video-editing":"/courses"}><span className="dashboard-quick-icon">▶</span><span><b>{enrollments.some(e=>e.courseId)?"Continue your course":demoMode?"Try a sample lesson":"Explore courses"}</b><small>{enrollments.some(e=>e.courseId)?"Return to your learning programme":demoMode?"Start with a free demo lesson":"Find a practical learning path"}</small></span><strong>→</strong></a>
+    <a className="dashboard-quick-action" href={demoMode?"/demo-resume-builder":"/resume-builder"}><span className="dashboard-quick-icon quick-peach">▤</span><span><b>Build your resume</b><small>Showcase skills and projects</small></span><strong>→</strong></a>
+    <a className="dashboard-quick-action" href="/career-roadmap"><span className="dashboard-quick-icon quick-mint">↗</span><span><b>Plan your career</b><small>Identify skills and next steps</small></span><strong>→</strong></a>
+   </div>
+  </section>
   {error&&<div className="dashboard-error" role="alert">{error}</div>}
   <section className="dashboard-stat-grid">
    <article className="dashboard-stat"><span className="dashboard-stat-icon lavender-stat">▣</span><div><small>Active courses</small><strong>{enrollments.length}</strong></div></article>
