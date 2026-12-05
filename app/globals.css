@@ -1354,3 +1354,22 @@ td,th{border-bottom:1px solid #ececf3;padding:12px 14px}
   html{scroll-behavior:auto}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Student dashboard: focused quick-start workspace */
+.dashboard-quick-start{display:grid;grid-template-columns:.72fr 1.6fr;gap:26px;align-items:center;margin:22px 0 8px;padding:23px 25px;border:1px solid #e8e7f2;border-radius:20px;background:linear-gradient(120deg,#fff,#faf9ff);box-shadow:0 8px 26px #211d5c08}
+.dashboard-quick-heading h2{margin:7px 0 5px;color:#302e4b;font-size:22px;letter-spacing:-.7px}
+.dashboard-quick-heading p{margin:0;color:#77778d;font-size:11px;line-height:1.65}
+.dashboard-quick-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dashboard-quick-action{min-width:0;min-height:82px;display:flex;align-items:center;gap:10px;padding:13px;border:1px solid #e9e8f2;border-radius:13px;background:#fff;color:#373550;transition:transform .18s,border-color .18s,box-shadow .18s}
+.dashboard-quick-action:hover{transform:translateY(-2px);border-color:#cfcaff;box-shadow:0 9px 22px #211d5c0c}
+.dashboard-quick-action>span:nth-child(2){min-width:0;display:grid;gap:5px}
+.dashboard-quick-action b{font-size:11px;line-height:1.3}
+.dashboard-quick-action small{color:#85849a;font-size:9px;line-height:1.4}
+.dashboard-quick-action>strong{margin-left:auto;color:#6257d8;font-size:17px}
+.dashboard-quick-icon{width:33px;height:33px;flex:none;display:grid;place-items:center;border-radius:10px;background:#efedff;color:#5c51cd;font-size:14px}
+.dashboard-quick-icon.quick-peach{background:#fff0e7;color:#c17a4e}
+.dashboard-quick-icon.quick-mint{background:#e7f5ef;color:#378b69}
+.dashboard-quick-primary{border-color:#dcd8ff;background:#f8f7ff}
+@media(max-width:900px){.dashboard-quick-start{grid-template-columns:1fr;gap:16px}.dashboard-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:600px){.dashboard-quick-start{padding:18px;margin-top:16px}.dashboard-quick-actions{grid-template-columns:1fr}.dashboard-quick-action{min-height:70px}.dashboard-quick-heading h2{font-size:20px}}
