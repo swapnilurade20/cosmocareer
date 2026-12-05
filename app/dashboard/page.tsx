@@ -41,7 +41,7 @@ export default function Dashboard(){
  async function logout(){await fetch("/api/auth/logout",{method:"POST"});router.replace("/login");router.refresh()}
  async function markRead(){const r=await fetch("/api/notifications",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({markAllRead:true})});if(r.ok){setUnread(0);setNotices(v=>v.map(n=>({...n,readAt:new Date().toISOString()})))}}
 
- if(loading)return <main className="student-dashboard"><div className="container dashboard-shell"><div className="dashboard-skeleton"><span/><span/><span/></div></div></main>;
+ if(loading)return <main data-premium-page="dashboard" className="student-dashboard"><div className="container dashboard-shell"><div className="dashboard-skeleton"><span/><span/><span/></div></div></main>;
  if(!user)return <main className="student-dashboard"><div className="container dashboard-shell"><section className="dashboard-empty"><span className="dashboard-kicker">COSMOCAREER</span><h1>Sign in to continue</h1><p>{error||"Please sign in to access your account and learning activity."}</p><a className="btn primary" href="/login">Sign in</a></section></div></main>;
 
  if(user.role!=="student"){
