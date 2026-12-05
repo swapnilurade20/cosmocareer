@@ -54,3 +54,23 @@ lesson("3.3 Create an AI video portfolio case study","Show your creative decisio
 ]}
 ]
 };
+
+
+export type StarterAssignment={title:string;instructions:string;moduleIndex:number;maxScore:number};
+export const starterAssignments:Record<string,StarterAssignment[]> = {
+ "video-editing":[
+  {title:"Task 1 · Create a clean 30-second rough cut",moduleIndex:0,maxScore:100,instructions:"Create a 20–30 second video using at least five clips. Organise your project files into Footage, Audio, Graphics, Project Files and Exports. Arrange the clips into a clear beginning, middle and end using straight cuts. Submit the exported MP4 or a shareable video link, and write 3–5 sentences explaining your editing choices."},
+  {title:"Task 2 · Dialogue, captions and colour polish",moduleIndex:1,maxScore:100,instructions:"Take a short talking-head clip and improve dialogue clarity, balance background music, add accurate captions and an opening title. Correct exposure and white balance so the footage looks natural. Submit the finished video and briefly describe two improvements you made."},
+  {title:"Task 3 · Final portfolio edit",moduleIndex:2,maxScore:150,instructions:"Create one polished 30–60 second video for a clearly defined audience and platform. Export the correct aspect ratio, review the complete file, and prepare a short portfolio case note covering the brief, your role, tools, assets and editing decisions. Submit the video link and case note."}
+ ],
+ "content-creator":[
+  {title:"Task 1 · Define your niche and content pillars",moduleIndex:0,maxScore:100,instructions:"Write a one-paragraph audience profile and a clear creator promise using: I help [audience] understand or achieve [outcome] through [format]. Choose three content pillars and list five specific video ideas under each. Submit your document and explain why the audience needs this content."},
+  {title:"Task 2 · Research and script a short video",moduleIndex:1,maxScore:100,instructions:"Choose one useful topic. Research it using at least three reliable sources and note the source links. Write a 45–60 second script with a truthful hook, three useful points, visual directions and a clear ending. Record a test version and submit the script plus video or audio link."},
+  {title:"Task 3 · Publish-ready content campaign",moduleIndex:2,maxScore:150,instructions:"Prepare a one-week content plan with at least three posts. For one post, create the final video, an accurate title, a thumbnail/cover concept and a caption. Include a copyright, privacy and factual-accuracy check. Submit the content plan and published or preview link."}
+ ],
+ "ai-video-creation":[
+  {title:"Task 1 · Storyboard and prompt pack",moduleIndex:0,maxScore:100,instructions:"Choose a simple 30-second explainer idea. Create a six-shot storyboard. For each shot, specify subject, action, setting, framing, lighting and narration. Write a separate generation prompt for every shot and note which visual details must remain consistent. Submit the storyboard and prompts."},
+  {title:"Task 2 · Generate assets and narration",moduleIndex:1,maxScore:100,instructions:"Create at least three visual assets that follow your storyboard. Prepare a 20–30 second narration and captions. Keep a record of the tools and prompts used. Check pronunciation, continuity and asset permissions. Submit the assets, narration and a short note about one generation issue you corrected."},
+  {title:"Task 3 · Final AI-assisted video and quality report",moduleIndex:2,maxScore:150,instructions:"Assemble a 30–45 second AI-assisted video with at least three scenes, narration, captions and an ending. Review it for visual errors, factual accuracy, consent, copyright and disclosure needs. Submit the final video link and a case note explaining your own creative contribution, tools used and quality checks."}
+ ]
+};
