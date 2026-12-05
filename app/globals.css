@@ -1373,3 +1373,48 @@ td,th{border-bottom:1px solid #ececf3;padding:12px 14px}
 .dashboard-quick-primary{border-color:#dcd8ff;background:#f8f7ff}
 @media(max-width:900px){.dashboard-quick-start{grid-template-columns:1fr;gap:16px}.dashboard-quick-actions{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:600px){.dashboard-quick-start{padding:18px;margin-top:16px}.dashboard-quick-actions{grid-template-columns:1fr}.dashboard-quick-action{min-height:70px}.dashboard-quick-heading h2{font-size:20px}}
+
+
+/* CosmoCareer learning classroom: focused video-and-curriculum workspace */
+.classroom-section{margin-top:22px;padding:clamp(18px,3vw,28px);border:1px solid #e7e6f0;border-radius:22px;background:#fff;box-shadow:0 10px 32px #211d5c08}
+.classroom-section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;margin-bottom:16px}
+.classroom-kicker,.classroom-module-title>span,.classroom-player-top>span:first-child,.classroom-notes>div:first-child>span{color:#6b61ce;font-size:9px;font-weight:900;letter-spacing:1.1px}
+.classroom-section-heading h2{margin:7px 0 5px;color:#302e4b;font-size:clamp(23px,3vw,30px);letter-spacing:-.8px}
+.classroom-section-heading p{margin:0;color:#77778d;font-size:12px;line-height:1.65}
+.classroom-count{flex:none;padding:9px 12px;border:1px solid #e5e2fb;border-radius:10px;background:#f6f5ff;color:#554bbd;font-size:10px;font-weight:800}
+.classroom-progress-track{height:7px;overflow:hidden;margin-bottom:22px;border-radius:20px;background:#eeedf5}
+.classroom-progress-track>span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#665be2,#9a8df5);transition:width .25s}
+.classroom-layout{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.8fr);gap:18px;align-items:start}
+.classroom-sidebar{max-height:780px;overflow:auto;padding:13px;border:1px solid #e9e8f1;border-radius:15px;background:#fafaff}
+.classroom-module+.classroom-module{margin-top:17px;padding-top:15px;border-top:1px solid #e9e8f1}
+.classroom-module-title{display:grid;gap:5px;padding:0 5px 9px}
+.classroom-module-title>b{color:#34324e;font-size:12px;line-height:1.4}
+.classroom-lesson-link{width:100%;display:flex;align-items:flex-start;gap:10px;padding:10px 8px;border:1px solid transparent;border-radius:10px;background:transparent;text-align:left;color:#45445e;cursor:pointer}
+.classroom-lesson-link:hover{background:#f1f0ff}
+.classroom-lesson-link.is-active{border-color:#dedaff;background:#efedff;color:#443ba6}
+.classroom-lesson-status{width:25px;height:25px;flex:none;display:grid;place-items:center;border:1px solid #e2e0ec;border-radius:8px;background:#fff;color:#85849a;font-size:9px;font-weight:850}
+.classroom-lesson-status.is-done{border-color:#d2eadc;background:#eaf7ef;color:#25824f}
+.classroom-lesson-link>span:last-child{min-width:0;display:grid;gap:4px}
+.classroom-lesson-link b{font-size:10px;line-height:1.45}
+.classroom-lesson-link small{color:#8a899d;font-size:9px}
+.classroom-player{min-width:0;padding:clamp(14px,2.5vw,23px);border:1px solid #e9e8f1;border-radius:17px;background:#fff}
+.classroom-player-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.classroom-complete,.classroom-in-progress{padding:6px 9px;border-radius:20px;background:#eaf7ef;color:#25824f;font-size:9px;font-weight:800}
+.classroom-in-progress{background:#f2f0ff;color:#5c52c5}
+.classroom-player h3{margin:14px 0 7px;color:#302e4b;font-size:clamp(20px,2.5vw,27px);letter-spacing:-.6px}
+.classroom-description{margin:0 0 15px;color:#77778d;font-size:12px;line-height:1.7}
+.classroom-video{display:block;width:100%;max-height:520px;aspect-ratio:16/9;border-radius:13px;background:#151521;object-fit:contain}
+.classroom-video-unavailable{min-height:190px;display:grid;place-content:center;justify-items:center;gap:8px;padding:25px;border:1px dashed #dcd9eb;border-radius:13px;background:#faf9ff;text-align:center}
+.classroom-video-unavailable>span{width:43px;height:43px;display:grid;place-items:center;border-radius:50%;background:#efedff;color:#5d52c9}
+.classroom-video-unavailable>b{color:#34324e;font-size:13px}
+.classroom-video-unavailable>small{max-width:330px;color:#85849a;font-size:10px;line-height:1.6}
+.classroom-notes{margin-top:17px;padding:16px;border:1px solid #eceaf5;border-radius:12px;background:#faf9ff}
+.classroom-notes>div:first-child{display:grid;gap:5px;margin-bottom:10px}
+.classroom-notes>div:first-child>b{color:#34324e;font-size:13px}
+.classroom-notes-content{white-space:pre-wrap;color:#5e5d73;font-size:12px;line-height:1.85}
+.classroom-player-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:17px;padding-top:14px;border-top:1px solid #efedf4;color:#85849a;font-size:10px}
+.classroom-next-button{padding:10px 13px;border:1px solid #dedaff;border-radius:9px;background:#f3f1ff;color:#5147b9;font-size:10px;font-weight:850;cursor:pointer}
+.classroom-next-button:disabled{border-color:#ecebf2;background:#f7f7fa;color:#aaa9b7;cursor:not-allowed}
+.classroom-player-empty{padding:25px;border:1px dashed #ddd9ec;border-radius:13px;color:#77778d}
+@media(max-width:760px){.classroom-layout{grid-template-columns:1fr}.classroom-sidebar{max-height:320px}.classroom-section-heading{align-items:flex-start}.classroom-player-footer{align-items:flex-start;flex-direction:column}}
+@media(max-width:430px){.classroom-section{padding:15px;border-radius:17px}.classroom-count{font-size:9px}.classroom-player{padding:13px}.classroom-sidebar{padding:9px}}
