@@ -99,16 +99,16 @@ export default function CareerTestPage() {
  const code=results.slice(0,3).map(result=>result.type).join("");
  const choose=(index:number,value:number)=>setAnswers(old=>old.map((answer,i)=>i===index?value:answer));
  const restart=()=>{setAnswers(Array(items.length).fill(0));setPage(0);setFinished(false);window.scrollTo({top:0,behavior:"smooth"});};
- return <main data-premium-page="career-test">
-  <section className="hero"><div className="container">
+ return <main data-premium-page="career-test" className="career-test-page">
+  <section className="hero career-test-hero"><div className="container">
    <div style={{display:"flex",justifyContent:"flex-end",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:22,position:"relative",zIndex:1}}><span style={{fontSize:14,fontWeight:700,color:"inherit"}}>{t("Language:","भाषा:")}</span><button type="button" onClick={()=>setLanguage("en")} aria-pressed={language==="en"} style={{padding:"7px 12px",borderRadius:8,border:0,background:language==="en"?"#625ce7":"rgba(255,255,255,0.18)",color:language==="en"?"white":"inherit",fontWeight:700,cursor:"pointer"}}>English</button><button type="button" onClick={()=>setLanguage("hi")} aria-pressed={language==="hi"} style={{padding:"7px 12px",borderRadius:8,border:0,background:language==="hi"?"#625ce7":"rgba(255,255,255,0.18)",color:language==="hi"?"white":"inherit",fontWeight:700,cursor:"pointer"}}>हिन्दी</button></div>
    <span className="tag">{t("COSMOCAREER • CAREER DISCOVERY","COSMOCAREER • करियर की खोज")}</span>
    <h1>{t("Find career directions that fit your interests.","अपनी रुचि के अनुसार करियर के रास्ते खोजें।")}</h1>
    <p>{t("Explore the kinds of activities you enjoy, discover your interest profile and get practical career pathways to investigate.","जानें कि आपको किस तरह के काम पसंद हैं। अपनी रुचि समझें और उनसे जुड़े करियर के विकल्प खोजें।")}</p>
    <p style={{fontSize:14,color:"#c7d2fe"}}>{t("36 statements · About 8–12 minutes · No right or wrong answers","36 सवाल · लगभग 8–12 मिनट · कोई सही या गलत जवाब नहीं")}</p>
   </div></section>
-  <section className="section"><div className="container" style={{maxWidth:900}}>
-  {!finished ? <div className="card">
+  <section className="section career-test-body"><div className="container career-test-shell">
+  {!finished ? <div className="card career-test-panel">
    <div style={{display:"flex",justifyContent:"space-between",gap:12,alignItems:"center",flexWrap:"wrap"}}><span className="tag">{t("CAREER INTEREST INVENTORY","करियर रुचि टेस्ट")}</span><b>{t("Section","भाग")} {page+1} {t("of","में से")} {pageCount}</b></div>
    <div style={{height:9,background:"#e9eaf5",borderRadius:20,margin:"18px 0 20px",overflow:"hidden"}}><div style={{width:(answered/items.length*100)+"%",height:"100%",background:"#7774f5",borderRadius:20}}/></div>
    <p className="muted" style={{fontSize:14,marginBottom:18}}>{t("Rate how much you would enjoy each activity. Answer based on your genuine interest, not whether you are already good at it.","हर काम के बारे में बताएं कि आपको वह कितना पसंद है। यह न सोचें कि आप उसमें अभी अच्छे हैं या नहीं।")}</p>
