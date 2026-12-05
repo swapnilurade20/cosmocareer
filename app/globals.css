@@ -644,3 +644,116 @@ body{color:#10213f;background:#fff}
 .services-panel h2 span{color:#8bd8e2}
 .check-list span{background:#e4f7f2;color:#16836e}
 @media(max-width:760px){.section{padding:64px 0}.intro-grid,.discover-grid{gap:35px}.services-panel{padding:35px 25px}.hero-copy h1{letter-spacing:-1.8px}}
+
+
+/* ===== CosmoCareer unified product UI: student, auth, catalogue and admin ===== */
+:root{--brand-blue:#2563eb;--brand-teal:#0f9f9a;--navy:#10213f;--page:#f5f8fc;--border:#e3eaf3}
+.tag,.dashboard-kicker,.course-kicker{color:#2563eb!important}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #60a5fa!important;outline-offset:3px}
+.card{border-color:#e3eaf3!important;border-radius:18px;box-shadow:0 8px 28px rgba(16,33,63,.045)}
+/* Authentication */
+.auth-page{background:radial-gradient(circle at 12% 15%,#dceeff 0,transparent 32%),linear-gradient(135deg,#f4f8ff,#f1fbfa 70%,#fff)!important;padding:64px 0}
+.auth-page .auth-card{background:#fff;border:1px solid #dfe8f3!important;border-radius:24px!important;box-shadow:0 24px 70px rgba(16,33,63,.12)!important}
+.auth-page .auth-card>a:first-child{color:#10213f!important;font-size:23px!important;letter-spacing:-.7px}
+.auth-page .auth-card>a:first-child span{color:#2563eb!important}
+.auth-page .auth-card h1{color:#10213f;letter-spacing:-1.2px}
+.auth-page .auth-card label{color:#243754}
+.auth-page .auth-card input:not([type=checkbox]),.auth-page .auth-card select{min-height:49px;border:1px solid #d8e2ef!important;border-radius:11px!important;background:#fbfdff!important;color:#10213f!important;transition:border-color .2s,box-shadow .2s}
+.auth-page .auth-card input:focus,.auth-page .auth-card select:focus{border-color:#3b82f6!important;box-shadow:0 0 0 4px #dbeafe!important;outline:0!important}
+.auth-page .auth-card button[type=submit]{min-height:52px;border-radius:12px}
+.auth-page .auth-card a:not(:first-child){color:#1d4ed8!important}
+.auth-page .auth-card [role=alert]{background:#fff5f4!important;border:1px solid #ffd6d2;color:#b42318!important}
+.auth-page .auth-card [role=status]{background:#effaf6!important;border:1px solid #b9ead7;color:#08765b!important}
+/* Student dashboard */
+.student-dashboard{min-height:75vh;background:#f5f8fc;padding:38px 0 70px}
+.dashboard-shell{max-width:1160px}
+.dashboard-welcome{position:relative;overflow:hidden;border-radius:23px!important;background:linear-gradient(115deg,#10213f 0%,#174477 62%,#117b80 100%)!important;color:#fff;padding:34px!important;box-shadow:0 18px 42px #10213f20}
+.dashboard-welcome h1{color:#fff!important;letter-spacing:-1.4px}
+.dashboard-welcome h1 span{color:#8be0df}
+.dashboard-welcome p{color:#d6e5f4!important}
+.dashboard-kicker{font-weight:900;letter-spacing:1.4px}
+.dashboard-welcome .dashboard-kicker{color:#a9e5e7!important}
+.dashboard-light-btn{background:#fff!important;color:#153b65!important;border:1px solid #fff!important}
+.dashboard-logout{background:#ffffff16!important;color:#fff!important;border:1px solid #ffffff55!important}
+.dashboard-stat-grid{gap:15px}
+.dashboard-stat,.dashboard-panel,.dashboard-course-card,.dashboard-tool-card,.dashboard-empty{background:#fff!important;border:1px solid #e1e9f2!important;border-radius:17px!important;box-shadow:0 7px 24px #10213f08}
+.dashboard-stat{padding:19px!important}
+.dashboard-stat strong{color:#10213f}
+.lavender-stat,.blue-stat{background:#eaf2ff!important;color:#2563eb!important}
+.peach-stat{background:#fff2e9!important;color:#c56b36!important}
+.mint-stat{background:#e7f7f2!important;color:#0b897c!important}
+.dashboard-section-heading h2,.dashboard-panel h2,.dashboard-help h2{color:#10213f;letter-spacing:-.7px}
+.dashboard-text-link,.dashboard-text-button{color:#1d4ed8!important}
+.dashboard-course-art{background:#edf4ff!important}
+.dashboard-course-art>span{background:#fff;color:#1d4ed8}
+.dashboard-activity-bar{background:#e5edf7!important}
+.dashboard-activity-bar>span{background:linear-gradient(90deg,#2563eb,#0f9f9a)!important}
+.dashboard-course-button{background:linear-gradient(105deg,#2563eb,#0f9f9a)!important}
+.dashboard-tool-card:hover{border-color:#9fc3f4!important;box-shadow:0 14px 32px #2563eb12!important}
+.dashboard-feature-icon,.dashboard-panel-icon{background:#eaf2ff!important;color:#2563eb!important}
+.dashboard-help{background:linear-gradient(115deg,#10213f,#155e75)!important;border-radius:20px!important;color:#fff}
+.dashboard-help h2{color:#fff}
+.dashboard-help p{color:#d6e5f4}
+.dashboard-help .dashboard-kicker{color:#a9e5e7!important}
+.dashboard-disclaimer{color:#718096}
+/* Course catalogue */
+.catalogue-hero{background:linear-gradient(115deg,#10213f,#174477 65%,#117b80)!important}
+.catalogue-hero h1{color:#fff}
+.catalogue-hero h1 span{color:#8bd8e2}
+.catalogue-hero p{color:#d6e5f4}
+.catalogue-section{background:#f5f8fc!important}
+.catalogue-section .modern-course-card{border:1px solid #e1e9f2!important;border-radius:20px!important;box-shadow:0 8px 28px #10213f09}
+.catalogue-section .modern-course-content .eyebrow{color:#2563eb}
+.catalogue-section .catalogue-button{background:linear-gradient(105deg,#2563eb,#0f9f9a)!important}
+.catalogue-includes{background:#f7fafc;border:1px solid #e5edf5;border-radius:12px;padding:14px;margin:14px 0}
+.catalogue-includes b{color:#153252}
+.catalogue-includes li{color:#52657d}
+.catalogue-help{border:1px solid #dfe9f4!important;border-radius:20px!important;background:#fff!important;padding:28px!important}
+.catalogue-help h2{color:#10213f}
+.catalogue-help p{color:#61718a}
+/* Course detail pages */
+.course-detail-hero{background:linear-gradient(115deg,#10213f,#174477 65%,#117b80)!important}
+.course-detail-copy h1{color:#fff}
+.course-detail-copy .course-kicker{color:#a9e5e7!important}
+.course-detail-copy>p{color:#d6e5f4}
+.course-detail-page .course-back-link,.course-detail-page .course-demo-link{color:#dcecff}
+.course-detail-page .course-hero-badges span{background:#ffffff18;border-color:#ffffff35;color:#e7f2ff}
+.course-detail-page .course-visual-note{border:1px solid #dfe9f4}
+.course-price-strip{background:#eef5fb!important}
+.course-price-strip .course-price{color:#10213f}
+.course-price-strip .course-kicker{color:#2563eb}
+.course-detail-page .course-price-inner>.btn,.course-detail-page .course-placement-btn{background:linear-gradient(105deg,#2563eb,#0f9f9a)!important;color:#fff!important}
+.course-detail-page .course-outcomes-section,.course-detail-page .course-live-section{background:#fff}
+.course-detail-page .course-faq-section,.course-detail-page .course-placement-band{background:#f5f8fc!important}
+.course-detail-page .course-stage-grid article,.course-detail-page .course-outcome-grid article{border-color:#e1e9f2!important;border-radius:16px}
+.course-detail-page .course-module button.active,.course-detail-page .course-module button:hover{background:#eaf2ff!important;color:#1d4ed8!important}
+.course-detail-page .course-player-label span,.course-detail-page .course-module button>span{color:#2563eb!important}
+.course-detail-page .course-placement-band>.container{background:linear-gradient(115deg,#10213f,#155e75)!important}
+/* Admin console and workspace */
+.admin-console,.admin-workspace-page{background:#f5f8fc;min-height:75vh}
+.admin-console .container,.admin-workspace-page .container{max-width:1200px}
+.admin-console h1,.admin-workspace-page h1{color:#10213f;letter-spacing:-1px}
+.admin-console .container>div:first-child{padding:24px;background:#fff;border:1px solid #e1e9f2;border-radius:18px}
+.admin-console .container>div:first-child .btn,.admin-workspace-page .btn{border-radius:10px!important;border-color:#dce6f1!important;color:#29415e}
+.admin-console .container>div:first-child .btn:hover,.admin-workspace-page .btn:hover{background:#eff6ff!important;border-color:#b9d2f4!important;color:#1d4ed8}
+.admin-console .container>.grid{gap:14px}
+.admin-console .container>.grid>.card{padding:21px;border:1px solid #e1e9f2!important}
+.admin-console .container>.grid>.card>div:first-of-type{color:#1d4ed8}
+.admin-console .container>div>button.btn.primary,.admin-console button.btn.primary{background:linear-gradient(105deg,#2563eb,#0f9f9a)!important}
+.admin-console input:not([type=checkbox]),.admin-console select,.admin-console textarea{border:1px solid #d8e2ef;border-radius:9px;padding:10px;background:#fbfdff;color:#10213f;max-width:100%}
+.admin-console table th{background:#f3f7fc;color:#29415e}
+.admin-console table td,.admin-console table th{border-color:#e5edf5!important}
+.admin-workspace-page .grid{gap:16px}
+.admin-workspace-page .grid>.card{padding:23px;border:1px solid #e1e9f2!important;transition:transform .2s,box-shadow .2s}
+.admin-workspace-page .grid>.card:hover{transform:translateY(-3px);box-shadow:0 14px 32px #10213f12}
+.admin-workspace-page .grid>.card h2{color:#153b65}
+@media(max-width:760px){
+ .student-dashboard{padding:22px 0 48px}
+ .dashboard-welcome{padding:24px!important}
+ .dashboard-stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard-welcome-actions{display:flex;flex-wrap:wrap;gap:9px}
+ .admin-console .container>div:first-child{padding:17px}
+ .auth-page{padding:35px 0}
+ .catalogue-help{align-items:flex-start!important;flex-direction:column}
+ .course-detail-page .course-detail-hero{background:linear-gradient(145deg,#10213f,#155e75)!important}
+}
