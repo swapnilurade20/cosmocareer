@@ -351,3 +351,5 @@ button{cursor:pointer}
 @media(max-width:760px){
  #main-content>main[data-premium-page=career-guide] .container>.card:first-of-type{align-items:stretch;flex-direction:column}
 }
+
+#main-content>main.section.auth-page{background:radial-gradient(circle at 15% 15%,#e3edff 0,transparent 30%),linear-gradient(135deg,#f5f8fc,#eef7f7 100%)!important;padding:55px 0!important;min-height:78vh!important}
