@@ -1,5 +1,4 @@
 import {NextRequest,NextResponse} from "next/server";
-import mongoose from "mongoose";
 import {requirePermission} from "@/lib/admin";
 import User from "@/models/User";
 import Enrollment from "@/models/Enrollment";
