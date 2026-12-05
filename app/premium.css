@@ -322,3 +322,32 @@ button{cursor:pointer}
  .dashboard-stat-grid{grid-template-columns:1fr 1fr}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+
+/* Final route-specific refinements */
+#main-content>main[data-premium-page=career-test]>.hero{position:relative;overflow:hidden}
+#main-content>main[data-premium-page=career-test]>.hero .tag{background:#ffffff18!important;border:1px solid #ffffff35!important;color:#d9f1f1!important}
+#main-content>main[data-premium-page=career-test]>.hero button[aria-pressed=true]{background:#315ee8!important;color:#fff!important;box-shadow:0 0 0 3px #ffffff35}
+#main-content>main[data-premium-page=career-test]>.hero button[aria-pressed=false]{background:#ffffff18!important;color:#fff!important;border:1px solid #ffffff38!important}
+#main-content>main[data-premium-page=career-test] .card section{border-color:#e1e8f1!important;border-radius:13px!important}
+#main-content>main[data-premium-page=career-test] .card section h2{font-size:17px!important;line-height:1.55!important}
+#main-content>main[data-premium-page=career-test] .card button[aria-pressed=true]{background:#eaf0ff!important;border:2px solid #315ee8!important;color:#183c8d!important}
+#main-content>main[data-premium-page=career-test] .card button[aria-pressed=false]{background:#fff!important;border:1px solid #dce4ee!important;color:#34465e!important}
+#main-content>main[data-premium-page=career-test] .card button:hover{border-color:#8ca9ed!important}
+#main-content>main[data-premium-page=career-test] .card [style*="background:#7774f5"],#main-content>main[data-premium-page=career-test] .card [style*="background: #7774f5"]{background:#315ee8!important}
+#main-content>main[data-premium-page=career-test] .card [style*="background:#625ce7"],#main-content>main[data-premium-page=career-test] .card [style*="background: #625ce7"]{background:#315ee8!important}
+#main-content>main[data-premium-page=career-test] .card [style*="color:#625ce7"],#main-content>main[data-premium-page=career-test] .card [style*="color: #625ce7"]{color:#315ee8!important}
+#main-content>main[data-premium-page=career-test] .card [style*="background:#f0efff"]{background:#eaf0ff!important}
+#main-content>main[data-premium-page=career-guide] .container>.card:first-of-type{display:flex;align-items:flex-end;gap:18px}
+#main-content>main[data-premium-page=career-guide] .container>.grid>.card{display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+#main-content>main[data-premium-page=career-guide] .container>.grid>.card .btn{margin-top:auto}
+#main-content>main[data-premium-page=services] .container>.grid>.card{display:flex;flex-direction:column;align-items:flex-start}
+#main-content>main[data-premium-page=services] .container>.grid>.card .btn{margin-top:auto}
+#main-content>main[data-premium-page=about] .container>.grid>.card{min-height:160px}
+#main-content>main[data-premium-page=blog] .container>.grid>.card{overflow:hidden}
+#main-content>main[data-premium-page=contact] .container>section.card{background:#f0f5fc!important;box-shadow:none!important}
+#main-content>main[data-premium-page=legal] .container.card{box-shadow:0 10px 32px #10213f08!important}
+#main-content>main[data-premium-page=course-work] .container>.grid>.card{align-self:start}
+@media(max-width:760px){
+ #main-content>main[data-premium-page=career-guide] .container>.card:first-of-type{align-items:stretch;flex-direction:column}
+}
