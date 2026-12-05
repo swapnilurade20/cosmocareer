@@ -63,6 +63,7 @@ export async function GET(req:NextRequest,{params}:{params:Promise<{slug:string}
           _id:l._id,
           title:l.title,
           description:l.description,
+          content:enrolled||l.isPreview?l.content:"",
           durationMinutes:l.durationMinutes,
           isPreview:Boolean(l.isPreview),
           videoUrl:enrolled||l.isPreview?l.videoUrl:"",
