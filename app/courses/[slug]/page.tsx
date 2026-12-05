@@ -110,7 +110,7 @@ export default function CourseLearningPage(){
   await fetch("/api/learning/progress",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({courseId:course._id,moduleId:modules.find(m=>m.lessons.some(l=>l._id===selected._id))?._id,lessonId:selected._id,watchedSeconds:seconds,durationSeconds:duration})});
  }
 
- if(!isFlagship||!guide)return <main className="course-detail-page"><div className="container course-detail-shell"><section className="course-not-found"><span className="course-kicker">COSMOCAREER COURSES</span><h1>Course not available</h1><p>This course is not part of our current catalogue. Explore our three practical learning programmes.</p><a className="btn primary" href="/courses">Explore courses <span>→</span></a></section></div></main>;
+ if(!isFlagship||!guide)return <main data-premium-page="courses-slug" className="course-detail-page"><div className="container course-detail-shell"><section className="course-not-found"><span className="course-kicker">COSMOCAREER COURSES</span><h1>Course not available</h1><p>This course is not part of our current catalogue. Explore our three practical learning programmes.</p><a className="btn primary" href="/courses">Explore courses <span>→</span></a></section></div></main>;
 
  const title=course?.title||guide.title;
  const faqItems=[

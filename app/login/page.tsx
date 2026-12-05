@@ -41,9 +41,9 @@ export default function LoginPage() {
     }
   }
 
-  return <main className="section" style={{ minHeight: "72vh", display: "grid", placeItems: "center", background: "linear-gradient(135deg,#f6f7ff 0%,#f8fbff 55%,#fff 100%)" }}>
+  return <main className="section auth-page login-page" style={{ minHeight: "72vh", display: "grid", placeItems: "center", background: "linear-gradient(135deg,#f6f7ff 0%,#f8fbff 55%,#fff 100%)" }}>
     <div className="container" style={{ maxWidth: 480, width: "100%" }}>
-      <section className="card" style={{ padding: "clamp(24px,5vw,40px)", border: "1px solid #eaecf5", boxShadow: "0 18px 55px rgba(16,24,40,.08)", borderRadius: 22 }}>
+      <section className="card auth-card" style={{ padding: "clamp(24px,5vw,40px)", border: "1px solid #eaecf5", boxShadow: "0 18px 55px rgba(16,24,40,.08)", borderRadius: 22 }}>
         <a href="/" style={{ textDecoration: "none", fontWeight: 900, fontSize: 20, color: "#344054" }}>Cosmo<span style={{ color: "#6254d9" }}>Career</span></a>
         <div style={{ marginTop: 28 }}><span className="tag">WELCOME BACK</span><h1 style={{ fontSize: 32, margin: "12px 0 8px" }}>Sign in to your account</h1><p className="muted">Continue learning, manage your courses and access your workspace.</p></div>
         <form onSubmit={submit} style={{ display: "grid", gap: 17, marginTop: 26 }}>

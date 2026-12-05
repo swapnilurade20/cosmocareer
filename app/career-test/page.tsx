@@ -99,7 +99,7 @@ export default function CareerTestPage() {
  const code=results.slice(0,3).map(result=>result.type).join("");
  const choose=(index:number,value:number)=>setAnswers(old=>old.map((answer,i)=>i===index?value:answer));
  const restart=()=>{setAnswers(Array(items.length).fill(0));setPage(0);setFinished(false);window.scrollTo({top:0,behavior:"smooth"});};
- return <main>
+ return <main data-premium-page="career-test">
   <section className="hero"><div className="container">
    <div style={{display:"flex",justifyContent:"flex-end",alignItems:"center",gap:8,flexWrap:"wrap",marginBottom:22,position:"relative",zIndex:1}}><span style={{fontSize:14,fontWeight:700,color:"inherit"}}>{t("Language:","भाषा:")}</span><button type="button" onClick={()=>setLanguage("en")} aria-pressed={language==="en"} style={{padding:"7px 12px",borderRadius:8,border:0,background:language==="en"?"#625ce7":"rgba(255,255,255,0.18)",color:language==="en"?"white":"inherit",fontWeight:700,cursor:"pointer"}}>English</button><button type="button" onClick={()=>setLanguage("hi")} aria-pressed={language==="hi"} style={{padding:"7px 12px",borderRadius:8,border:0,background:language==="hi"?"#625ce7":"rgba(255,255,255,0.18)",color:language==="hi"?"white":"inherit",fontWeight:700,cursor:"pointer"}}>हिन्दी</button></div>
    <span className="tag">{t("COSMOCAREER • CAREER DISCOVERY","COSMOCAREER • करियर की खोज")}</span>

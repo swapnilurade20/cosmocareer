@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - supabase-rebuild
+      - redesign/premium-cosmocareer
   workflow_dispatch:
 
 permissions:
