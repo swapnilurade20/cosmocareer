@@ -1,6 +1,6 @@
 "use client";
 
-import {useMemo} from "react";
+import {Suspense, useMemo} from "react";
 import {useSearchParams} from "next/navigation";
 import Link from "next/link";
 import {starterCurriculum} from "@/lib/course-curriculum";
@@ -12,6 +12,10 @@ const courseInfo:Record<string,{title:string;summary:string}> = {
 };
 
 export default function DemoLearningPage(){
+ return <Suspense fallback={<main className="section"><div className="container"><p>Loading demo classroom…</p></div></main>}><DemoLearningContent /></Suspense>;
+}
+
+function DemoLearningContent(){
  const params=useSearchParams();
  const slug=params.get("course")||"video-editing";
  const course=courseInfo[slug];
