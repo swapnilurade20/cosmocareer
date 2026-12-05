@@ -41,9 +41,9 @@ export default function SignupPage() {
     }
   }
 
-  return <main className="section" style={{ minHeight: "72vh", display: "grid", placeItems: "center", background: "linear-gradient(135deg,#f6f7ff 0%,#f8fbff 55%,#fff 100%)" }}>
+  return <main className="section auth-page signup-page" style={{ minHeight: "72vh", display: "grid", placeItems: "center", background: "linear-gradient(135deg,#f6f7ff 0%,#f8fbff 55%,#fff 100%)" }}>
     <div className="container" style={{ maxWidth: 540, width: "100%" }}>
-      <section className="card" style={{ padding: "clamp(24px,5vw,40px)", border: "1px solid #eaecf5", boxShadow: "0 18px 55px rgba(16,24,40,.08)", borderRadius: 22 }}>
+      <section className="card auth-card" style={{ padding: "clamp(24px,5vw,40px)", border: "1px solid #eaecf5", boxShadow: "0 18px 55px rgba(16,24,40,.08)", borderRadius: 22 }}>
         <a href="/" style={{ textDecoration: "none", fontWeight: 900, fontSize: 20, color: "#344054" }}>Cosmo<span style={{ color: "#6254d9" }}>Career</span></a>
         <div style={{ marginTop: 25 }}><span className="tag">GET STARTED</span><h1 style={{ fontSize: 32, margin: "12px 0 8px" }}>Create your account</h1><p className="muted">Join CosmoCareer to explore careers, learn new skills and track your progress.</p></div>
         {successMessage && <div role="status" style={{ marginTop: 20, padding: 14, borderRadius: 12, background: "#ecfdf3", color: "#067647", border: "1px solid #abefc6" }}><strong>Check your email</strong><p style={{ margin: "6px 0 0" }}>{successMessage}</p><p style={{ margin: "8px 0 0" }}>After confirming, return here and <a href="/login" style={{ color: "#5145cd", fontWeight: 700 }}>sign in</a>.</p></div>}
