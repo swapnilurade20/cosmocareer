@@ -1303,3 +1303,54 @@ td,th{border-bottom:1px solid #ececf3;padding:12px 14px}
 .course-lesson-notes{margin-top:18px;padding:20px;border:1px solid #e6e3f2;border-radius:14px;background:#faf9ff;color:#344054}
 .course-lesson-notes h4{font-size:17px;margin:0 0 10px;color:#242033}
 .course-lesson-notes p{font-size:15px;margin:0}
+
+
+/* CosmoCareer responsive navigation and accessibility polish */
+.mobile-nav{display:none;position:relative;color:#34324e}
+.mobile-nav>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;padding:10px 12px;border:1px solid #e7e6f0;border-radius:10px;font-size:13px;font-weight:800}
+.mobile-nav>summary::-webkit-details-marker{display:none}
+.mobile-nav>summary span:first-child{font-size:17px;line-height:1}
+.mobile-nav-menu{position:absolute;right:0;top:calc(100% + 12px);z-index:80;width:min(300px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;padding:9px;background:#fff;border:1px solid #e7e6f0;border-radius:16px;box-shadow:0 20px 55px #17172d24;display:grid;gap:3px}
+.mobile-nav-menu a{padding:12px 13px;border-radius:9px;color:#4e4d66;font-size:14px;font-weight:700}
+.mobile-nav-menu a:hover,.mobile-nav-menu a:focus-visible{background:#f3f1ff;color:#5146c7}
+:where(a,button,input,textarea,select,summary,[tabindex]):focus-visible{outline:3px solid #8b82ff;outline-offset:3px}
+@media(max-width:960px){
+  .nav-shell{gap:16px}
+  .main-nav{gap:14px;font-size:12px}
+  .nav-actions{gap:10px}
+}
+@media(max-width:760px){
+  .site-header{height:auto;min-height:68px}
+  .nav-shell{width:92%;min-height:68px;gap:10px}
+  .brand{font-size:20px;gap:8px}
+  .brand-mark{width:32px;height:32px}
+  .main-nav{display:none}
+  .mobile-nav{display:block;margin-left:auto}
+  .nav-actions{gap:0}
+  .nav-cta{padding:10px 11px;font-size:11px;white-space:nowrap}
+  .nav-cta span{display:none}
+  .home-refresh-hero{padding-top:54px}
+  .home-refresh-hero-grid{gap:28px}
+  .home-refresh-copy h1{font-size:clamp(39px,10vw,56px);letter-spacing:-1.9px}
+  .home-refresh-copy>p{font-size:15px;line-height:1.7}
+  .home-refresh-strip{flex-wrap:wrap;justify-content:center;gap:9px 13px;padding-block:17px}
+  .home-quick-inner{gap:22px}
+  .home-video-layout{gap:25px}
+  .home-section-heading{align-items:flex-start;flex-direction:column}
+  .home-section-heading>.inline-link{margin-top:0}
+  .home-tools-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .home-steps-grid{grid-template-columns:1fr 1fr}
+  .home-services-panel{padding:30px 24px;gap:24px}
+}
+@media(max-width:430px){
+  .nav-shell{gap:7px}
+  .brand{font-size:18px}
+  .mobile-nav>summary{padding:9px 10px;font-size:12px}
+  .nav-cta{padding:9px 10px;font-size:10px}
+  .home-tools-grid,.home-steps-grid{grid-template-columns:1fr}
+  .home-quick-links{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
