@@ -1299,3 +1299,7 @@ td,th{border-bottom:1px solid #ececf3;padding:12px 14px}
 .blog-action{padding:25px;background:#f0efff;border-radius:16px;margin-top:18px}
 .blog-disclaimer{font-size:12px;line-height:1.7;color:#858585;margin-top:24px}
 @media(max-width:600px){.blog-article{padding:20px}.blog-intro{font-size:18px}.blog-content-section h2{font-size:22px}}
+
+.course-lesson-notes{margin-top:18px;padding:20px;border:1px solid #e6e3f2;border-radius:14px;background:#faf9ff;color:#344054}
+.course-lesson-notes h4{font-size:17px;margin:0 0 10px;color:#242033}
+.course-lesson-notes p{font-size:15px;margin:0}
