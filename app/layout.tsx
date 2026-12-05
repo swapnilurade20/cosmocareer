@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./premium.css";
 import WebMCPRegistration from "@/components/webmcp-registration";
 
 const siteUrl = "https://growmorex.in";

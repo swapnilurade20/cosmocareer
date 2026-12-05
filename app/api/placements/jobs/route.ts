@@ -1,6 +1,20 @@
-import {NextRequest,NextResponse} from "next/server";
-import {connectDB} from "@/lib/db";
-import PlacementJob from "@/models/PlacementJob";
-import {readSession,SESSION_COOKIE} from "@/lib/session";
-import User from "@/models/User";
-export async function GET(req:NextRequest){await connectDB();const token=req.cookies.get(SESSION_COOKIE)?.value;const session=token?await readSession(token):null;if(!session)return NextResponse.json({error:"Sign in to view placement opportunities."},{status:401});const user=await User.findById(session.userId).select("role isActive").lean();if(!user||!user.isActive||user.role!=="student")return NextResponse.json({error:"Active student account required."},{status:403});const jobs=await PlacementJob.find({isPublished:true,$or:[{applyBy:{$exists:false}},{applyBy:null},{applyBy:{$gte:new Date()}}]}).select("-createdBy").sort({createdAt:-1}).limit(100).lean();return NextResponse.json({jobs});}
+import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCurrentProfile } from "@/lib/supabase/profile";
+
+export async function GET() {
+  try {
+    const profile = await getCurrentProfile();
+    if (!profile || profile.role !== "student" || !profile.isActive) return NextResponse.json({ error: "Active student account required." }, { status: 403 });
+    const supabase = await createSupabaseServerClient();
+    const { data: jobs, error } = await supabase.from("placement_jobs")
+      .select("id,title,company,location,employment_type,description,requirements,skills,salary_min,salary_max,apply_by,created_at")
+      .eq("is_published", true).or("apply_by.is.null,apply_by.gte." + new Date().toISOString())
+      .order("created_at", { ascending: false }).limit(100);
+    if (error) throw error;
+    return NextResponse.json({ jobs: jobs ?? [] });
+  } catch (error) {
+    console.error("Placement jobs failed:", error);
+    return NextResponse.json({ error: "Unable to load placement opportunities." }, { status: 503 });
+  }
+}

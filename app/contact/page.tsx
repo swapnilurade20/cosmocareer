@@ -23,7 +23,7 @@ export default function ContactPage(){
    setStatus("error");setNotice(error instanceof Error?error.message:"We couldn't send your enquiry right now. Please try again or email us directly.");
   }
  }
- return <main className="section"><div className="container" style={{maxWidth:820}}><span className="tag">CONTACT GROWMOREX</span><h1 style={{fontSize:40}}>We are happy to help.</h1><p className="muted">Ask us about a course, the career test or anything else. Send your enquiry here and our team will get back to you.</p>
+ return <main data-premium-page="contact" className="section"><div className="container" style={{maxWidth:820}}><span className="tag">CONTACT GROWMOREX</span><h1 style={{fontSize:40}}>We are happy to help.</h1><p className="muted">Ask us about a course, the career test or anything else. Send your enquiry here and our team will get back to you.</p>
  <form className="card" onSubmit={submit}>
   <label>Name<input name="name" required minLength={2} maxLength={100} autoComplete="name" placeholder="Your name" style={field}/></label>
   <label>Email address<input name="email" required type="email" maxLength={254} autoComplete="email" placeholder="you@example.com" style={field}/></label>

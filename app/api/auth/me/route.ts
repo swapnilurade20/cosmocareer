@@ -1,2 +1,25 @@
-import {NextRequest,NextResponse} from "next/server";import {SESSION_COOKIE,readSession} from "@/lib/session";import {connectDB} from "@/lib/db";import User from "@/models/User";
-export async function GET(req:NextRequest){const token=req.cookies.get(SESSION_COOKIE)?.value;const s=token?await readSession(token):null;if(!s)return NextResponse.json({user:null},{status:401});await connectDB();const u=await User.findById(s.userId).select("name email phone role preferredLanguage isActive permissions");if(!u||!u.isActive)return NextResponse.json({user:null},{status:401});return NextResponse.json({user:{id:String(u._id),name:u.name,email:u.email,phone:u.phone||"",role:u.role,preferredLanguage:u.preferredLanguage,permissions:u.permissions||[]}})}
+import { NextResponse } from "next/server";
+import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { getCurrentProfile } from "@/lib/supabase/profile";
+
+export async function GET() {
+  try {
+    const supabase = await createSupabaseServerClient();
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error || !user) return NextResponse.json({ user: null }, { status: 401 });
+
+    const profile = await getCurrentProfile(user);
+    if (!profile) return NextResponse.json({ user: null }, { status: 401 });
+    return NextResponse.json({ user: {
+      id: profile.id,
+      name: profile.name,
+      email: profile.email,
+      role: profile.role,
+      preferredLanguage: profile.preferredLanguage,
+      permissions: profile.permissions,
+    } });
+  } catch (error) {
+    console.error("Unable to load current Supabase user:", error);
+    return NextResponse.json({ user: null, error: "Unable to verify session." }, { status: 500 });
+  }
+}
