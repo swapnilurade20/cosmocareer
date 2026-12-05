@@ -3,8 +3,9 @@ import {requireAdmin} from "@/lib/admin";
 import {connectDB} from "@/lib/db";
 import Course from "@/models/Course";
 import CourseModule from "@/models/CourseModule";
+import Assignment from "@/models/Assignment";
 import AuditLog from "@/models/AuditLog";
-import {starterCurriculum} from "@/lib/course-curriculum";
+import {starterCurriculum,starterAssignments} from "@/lib/course-curriculum";
 const catalogue=[
  {title:"Video Editing",slug:"video-editing",shortDescription:"Learn to edit reels, YouTube videos and advertisements.",description:"A practical beginner-friendly video editing programme with guided exercises and portfolio projects.",category:"Creative Skills"},
  {title:"Content Creator",slug:"content-creator",shortDescription:"Plan, produce and publish useful content for digital platforms.",description:"Learn niche selection, research, scripting, production, publishing and audience development.",category:"Content Creation"},
@@ -34,7 +35,18 @@ export async function POST(req:NextRequest){
      modulesAdded=modules.length;lessonsAdded=modules.reduce((n,m)=>n+m.lessons.length,0);
     }
    }
-   results.push({title:course.title,slug:course.slug,created,published:course.isPublished,modulesAdded,lessonsAdded});
+   let assignmentsAdded=0;
+   const taskTemplates=starterAssignments[item.slug]||[];
+   const courseModules=await CourseModule.find({courseId:course._id}).sort({order:1}).select("_id").lean();
+   for(const task of taskTemplates){
+    const exists=await Assignment.exists({courseId:course._id,title:task.title});
+    if(!exists){
+     const module=courseModules[task.moduleIndex];
+     await Assignment.create({courseId:course._id,moduleId:module?._id,title:task.title,instructions:task.instructions,maxScore:task.maxScore,isPublished:true,createdBy:auth.session.userId});
+     assignmentsAdded++;
+    }
+   }
+   results.push({title:course.title,slug:course.slug,created,published:course.isPublished,modulesAdded,lessonsAdded,assignmentsAdded});
   }
   await AuditLog.create({actorId:auth.session.userId,action:"course.flagship_catalogue.seeded",targetType:"course",details:{courses:results}});
   return NextResponse.json({message:"Flagship courses are ready.",courses:results},{status:200});
