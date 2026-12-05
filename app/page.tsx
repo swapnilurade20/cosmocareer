@@ -1,26 +1,87 @@
-import type {Metadata} from "next";
+import type { Metadata } from "next";
 
-export const metadata:Metadata={title:"Build skills for the next step in your career",description:"Explore career paths, learn video editing, content creation and AI video creation, and build a portfolio with CosmoCareer.",alternates:{canonical:"https://growmorex.in/"}};
+export const metadata: Metadata = {
+  title: "Career discovery, practical skills and your next opportunity",
+  description: "Discover career paths, build practical skills through guided courses, create a portfolio and prepare for your next opportunity with CosmoCareer.",
+  alternates: { canonical: "https://growmorex.in/" }
+};
 
-const courses=[
-{name:"Video Editing",slug:"video-editing",number:"01",category:"CREATIVE SKILL",description:"Turn raw footage into clear, engaging stories for social media, YouTube and brands.",art:"/course-art/video-editing.svg",skills:["Editing workflow","Sound & colour","Reels and long-form"],tone:"lavender"},
-{name:"Content Creation",slug:"content-creator",number:"02",category:"CREATOR ECONOMY",description:"Plan content with purpose, find your voice and build a consistent channel or page.",art:"/course-art/content-creator.svg",skills:["Niche & strategy","Scripting & hooks","Audience growth"],tone:"peach"},
-{name:"AI Video Creation",slug:"ai-video-creation",number:"03",category:"EMERGING TOOLS",description:"Bring ideas to life with AI-assisted visuals, storyboards and thoughtful editing.",art:"/course-art/ai-video-creation.svg",skills:["Prompting","AI visuals & clips","Responsible workflows"],tone:"mint"}
+const courses = [
+  { name: "Video Editing", slug: "video-editing", category: "CREATIVE SKILLS", description: "Shape raw footage into polished stories for creators, brands and businesses.", art: "/course-art/video-editing.svg", skills: ["Editing workflow", "Sound & colour", "Short and long-form"] },
+  { name: "Content Creation", slug: "content-creator", category: "CREATOR ECONOMY", description: "Build a repeatable process for ideas, scripting, publishing and audience growth.", art: "/course-art/content-creator.svg", skills: ["Content strategy", "Scripting & hooks", "Audience growth"] },
+  { name: "AI Video Creation", slug: "ai-video-creation", category: "EMERGING TOOLS", description: "Plan and produce thoughtful AI-assisted videos, from concept to final edit.", art: "/course-art/ai-video-creation.svg", skills: ["Prompting", "AI visuals & clips", "Editing & review"] }
 ];
-const steps=[{n:"01",title:"Discover",body:"Explore career directions and understand what fits your interests."},{n:"02",title:"Learn",body:"Build practical skills through structured lessons and guided practice."},{n:"03",title:"Create",body:"Work on projects that help you develop a portfolio."},{n:"04",title:"Prepare",body:"Strengthen your resume, communication and interview confidence."}];
+const steps = [
+  { number: "01", title: "Discover", body: "Explore career directions and understand which paths are worth investigating." },
+  { number: "02", title: "Learn", body: "Build useful skills with structured lessons and guided practice." },
+  { number: "03", title: "Create", body: "Apply what you learn through projects and portfolio work." },
+  { number: "04", title: "Prepare", body: "Strengthen your resume, communication and interview readiness." }
+];
 
-export default function Home(){return <main>
-<section className="home-hero"><div className="hero-orb hero-orb-one"/><div className="hero-orb hero-orb-two"/><div className="container hero-layout"><div className="hero-copy"><span className="eyebrow eyebrow-light"><span className="eyebrow-dot"/> CAREER GROWTH, MADE PRACTICAL</span><h1>Your next chapter starts with <span>the skills you build.</span></h1><p>Discover career paths, learn in-demand creative skills and turn what you know into work you can show.</p><div className="hero-actions"><a className="btn hero-primary" href="/career-test">Explore your career path <span>↗</span></a><a className="hero-text-link" href="/courses">Explore courses <span>→</span></a></div><div className="hero-proof"><div className="proof-avatars"><span>S</span><span>C</span><span>+</span></div><p><b>Start with clarity.</b><br/>Learn at your pace, in Hindi or English.</p></div></div><div className="hero-visual" aria-label="Illustration of a learning and career dashboard"><div className="visual-glow"/><div className="visual-window"><div className="visual-window-top"><span/><span/><span/><small>YOUR GROWTH SPACE</small></div><div className="visual-window-content"><div className="visual-welcome"><div><small>YOUR NEXT STEP</small><h3>Make progress<br/>that matters.</h3></div><div className="visual-spark">✳</div></div><div className="visual-progress"><div className="progress-ring"><b>72</b><small>%</small></div><div><b>Skills in motion</b><p>Every project moves you forward.</p><div className="mini-bars"><i/><i/><i/><i/><i/></div></div></div><div className="visual-task"><span className="task-icon">✦</span><div><b>Build your portfolio</b><small>One project at a time</small></div><span className="task-check">✓</span></div><div className="visual-task"><span className="task-icon task-icon-blue">↗</span><div><b>Explore your direction</b><small>Discover what comes next</small></div><span className="task-arrow">→</span></div></div></div><div className="floating-note note-top"><span>✦</span><div><b>Learn by doing</b><small>Practical, guided projects</small></div></div><div className="floating-note note-bottom"><span className="note-check">✓</span><div><b>Progress with purpose</b><small>Skills you can demonstrate</small></div></div></div></div><div className="hero-bottom container"><span>CAREER DISCOVERY</span><i/><span>PRACTICAL LEARNING</span><i/><span>CREATIVE SKILLS</span><i/><span>CAREER READINESS</span></div></section>
+export default function Home() {
+  return <main className="premium-home" data-premium-page="home">
+    <section className="ph-hero">
+      <div className="ph-hero-glow" aria-hidden="true" />
+      <div className="container ph-hero-grid">
+        <div className="ph-hero-copy">
+          <span className="ph-eyebrow"><i /> CAREER GROWTH, MADE PRACTICAL</span>
+          <h1>Build skills.<br /><em>Move forward.</em></h1>
+          <p className="ph-lead">Find a career direction, learn practical skills and create work that shows what you can do.</p>
+          <div className="ph-actions">
+            <a className="ph-button ph-button-light" href="/career-test">Discover your direction <span>↗</span></a>
+            <a className="ph-link-light" href="/courses">Explore courses <span>→</span></a>
+          </div>
+          <div className="ph-hero-note"><span className="ph-note-icon">✳</span><span><b>One platform. Clear next steps.</b><small>Career exploration · Learning · Career readiness</small></span></div>
+        </div>
+        <div className="ph-hero-art" aria-label="A preview of the CosmoCareer learning journey">
+          <div className="ph-art-orbit ph-art-orbit-a" /><div className="ph-art-orbit ph-art-orbit-b" />
+          <div className="ph-path-card">
+            <div className="ph-path-top"><span>YOUR CAREER JOURNEY</span><span className="ph-live-dot">● YOUR PACE</span></div>
+            <h2>Turn curiosity<br />into capability.</h2>
+            <p>Small, practical steps can open new possibilities.</p>
+            <div className="ph-path-list">
+              <div><span className="ph-path-number">01</span><span><b>Explore interests</b><small>Understand what energises you</small></span><span className="ph-path-arrow">↗</span></div>
+              <div><span className="ph-path-number">02</span><span><b>Build a skill</b><small>Learn through guided practice</small></span><span className="ph-path-arrow">↗</span></div>
+              <div><span className="ph-path-number">03</span><span><b>Show your work</b><small>Create projects and a portfolio</small></span><span className="ph-path-arrow">↗</span></div>
+            </div>
+          </div>
+          <div className="ph-floating-card ph-floating-top"><span>✦</span><b>Learn by doing</b></div>
+          <div className="ph-floating-card ph-floating-bottom"><span>✓</span><b>Progress with purpose</b></div>
+        </div>
+      </div>
+      <div className="container ph-hero-footer"><span>CAREER DISCOVERY</span><i /><span>PRACTICAL LEARNING</span><i /><span>PORTFOLIO BUILDING</span><i /><span>CAREER READINESS</span></div>
+    </section>
 
-<section className="section section-intro"><div className="container intro-grid"><div><span className="eyebrow">A BETTER WAY TO MOVE FORWARD</span><h2>Not sure where to begin?<br/><span>Start with what matters to you.</span></h2></div><div><p>Career decisions can feel overwhelming. CosmoCareer brings career exploration, practical courses and career-readiness resources together—so you can take your next step with more clarity.</p><a className="inline-link" href="/about">Get to know CosmoCareer <span>→</span></a></div></div></section>
+    <section className="ph-value-strip"><div className="container ph-value-grid">
+      <article><span className="ph-value-icon">⌕</span><div><b>Find your direction</b><p>Explore options beyond one fixed career path.</p></div></article>
+      <article><span className="ph-value-icon">▤</span><div><b>Learn useful skills</b><p>Build capability with guided, practical courses.</p></div></article>
+      <article><span className="ph-value-icon">↗</span><div><b>Prepare for what’s next</b><p>Turn learning into projects and career readiness.</p></div></article>
+    </div></section>
 
-<section className="section discover-section"><div className="container discover-grid"><div className="discover-art"><div className="discover-circle circle-a"/><div className="discover-circle circle-b"/><div className="discover-card"><span className="discover-star">✳</span><small>CAREER DISCOVERY</small><h3>There’s more<br/>than one way<br/>to grow.</h3><div className="discover-lines"><i/><i/><i/></div><span className="discover-tag">Your journey, your pace</span></div><span className="discover-float">↗</span></div><div className="discover-copy"><span className="eyebrow">FIND YOUR DIRECTION</span><h2>A career path that starts with <span>you.</span></h2><p>Explore your interests, strengths and preferences with our career self-assessment. Discover possibilities beyond the courses we offer and learn what you could do next.</p><ul className="check-list"><li><span>✓</span> Explore career options across different fields</li><li><span>✓</span> Understand skills and study routes to investigate</li><li><span>✓</span> Find relevant learning resources and next steps</li></ul><a className="btn primary" href="/career-test">Take the career test <span>↗</span></a><small className="disclaimer">A self-assessment for exploration—not a clinical or guaranteed career prediction.</small></div></div></section>
+    <section className="ph-discover section"><div className="container ph-split">
+      <div className="ph-discover-visual"><div className="ph-discover-panel"><span className="ph-eyebrow">START WITH YOUR INTERESTS</span><h2>There is more<br />than one way<br /><em>to grow.</em></h2><div className="ph-interest-chips"><span>Technology</span><span>Creative</span><span>Business</span><span>People</span><span>Finance</span><span>And more</span></div><small>Explore paths at your own pace</small></div></div>
+      <div className="ph-section-copy"><span className="ph-eyebrow">CAREER DISCOVERY</span><h2>A career path that starts with <em>you.</em></h2><p>Not sure what to study or where to begin? Use our career self-assessment to explore your interests, compare career ideas and identify practical next steps.</p><ul className="ph-check-list"><li>Explore roles across different industries</li><li>See typical study and skill pathways</li><li>Discover careers beyond our current courses</li></ul><a className="ph-button ph-button-primary" href="/career-test">Take the career test <span>↗</span></a><small className="ph-disclaimer">A self-assessment for exploration—not a guaranteed career prediction.</small></div>
+    </div></section>
 
-<section className="section courses-section"><div className="container"><div className="section-heading"><div><span className="eyebrow">LEARN A PRACTICAL SKILL</span><h2>Skills worth building.</h2><p>Focused learning paths designed around practice, projects and progress.</p></div><a className="inline-link heading-link" href="/courses">View all courses <span>→</span></a></div><div className="course-grid">{courses.map(c=><article className={"modern-course-card "+c.tone} key={c.slug}><div className="course-art-wrap"><span className="course-number">{c.number}</span><img src={c.art} alt="" loading="lazy"/></div><div className="modern-course-content"><span className="eyebrow">{c.category}</span><h3>{c.name}</h3><p>{c.description}</p><div className="skill-pills">{c.skills.map(s=><span key={s}>{s}</span>)}</div><div className="course-card-bottom"><div><b>₹30,000</b><small>Lifetime course access</small></div><a href={"/courses/"+c.slug} aria-label={"Explore "+c.name}>↗</a></div></div></article>)}</div><p className="course-note">Each programme includes 30 days of guided learning and 10 days of mock interview practice. Review the course details, access terms and support arrangements before enrolling.</p></div></section>
+    <section className="ph-courses section"><div className="container">
+      <div className="ph-section-heading"><div><span className="ph-eyebrow">PRACTICAL LEARNING PATHS</span><h2>Skills worth building.</h2><p>Focused programmes designed around practice, projects and progress.</p></div><a className="ph-text-link" href="/courses">View all courses <span>→</span></a></div>
+      <div className="ph-course-grid">{courses.map((course, index) => <article className="ph-course-card" key={course.slug}>
+        <div className={"ph-course-art ph-course-art-" + index}><span>{course.category}</span><img src={course.art} alt="" loading="lazy" /></div>
+        <div className="ph-course-body"><span className="ph-course-index">0{index + 1} / LEARNING PATH</span><h3>{course.name}</h3><p>{course.description}</p><div className="ph-skill-tags">{course.skills.map(skill => <span key={skill}>{skill}</span>)}</div><a className="ph-course-link" href={"/courses/" + course.slug}>Explore programme <span>↗</span></a></div>
+      </article>)}</div>
+      <p className="ph-course-footnote">Review the course page for current fees, curriculum, access terms and support arrangements before enrolling.</p>
+    </div></section>
 
-<section className="section journey-section"><div className="container"><div className="section-heading"><div><span className="eyebrow">A SIMPLE, CLEAR PROCESS</span><h2>From curious to confident.</h2><p>Take one useful step at a time. Build momentum through action.</p></div></div><div className="journey-grid">{steps.map((s,i)=><article className="journey-step" key={s.n}><div className="journey-top"><span>{s.n}</span>{i<3&&<i/>}</div><h3>{s.title}</h3><p>{s.body}</p></article>)}</div></div></section>
+    <section className="ph-process section"><div className="container">
+      <div className="ph-section-heading"><div><span className="ph-eyebrow">A CLEAR WAY FORWARD</span><h2>From curious to confident.</h2><p>Take one useful step at a time. Build momentum through action.</p></div></div>
+      <div className="ph-steps">{steps.map((step, index) => <article key={step.number}><span className="ph-step-number">{step.number}</span><div className="ph-step-line" /><h3>{step.title}</h3><p>{step.body}</p></article>)}</div>
+    </div></section>
 
-<section className="section services-band"><div className="container services-panel"><div><span className="eyebrow eyebrow-light">FOR CREATORS & BUSINESSES</span><h2>Have an idea?<br/><span>Let’s make it real.</span></h2><p>Explore creative support for video editing, channel management, digital ads and AI-assisted content.</p><a className="btn hero-primary" href="/services">Explore creative services <span>↗</span></a></div><div className="services-tiles"><div className="service-tile tile-one"><span>▣</span><b>Video editing</b><small>Make every frame count</small></div><div className="service-tile tile-two"><span>✳</span><b>AI video</b><small>Ideas into visuals</small></div><div className="service-tile tile-three"><span>◉</span><b>Content strategy</b><small>Build with intention</small></div><div className="service-tile tile-four"><span>↗</span><b>Digital ads</b><small>Creative that connects</small></div></div></div></section>
+    <section className="ph-services section"><div className="container ph-services-panel">
+      <div className="ph-services-copy"><span className="ph-eyebrow ph-eyebrow-light">CREATIVE SERVICES</span><h2>Good ideas deserve<br /><em>great execution.</em></h2><p>Creative and digital support for creators and businesses—from video editing to channel management and AI-assisted content.</p><a className="ph-button ph-button-light" href="/services">Explore services <span>↗</span></a></div>
+      <div className="ph-service-list"><a href="/services/video-editing"><span>01</span><b>Video editing</b><i>↗</i></a><a href="/services/youtube-channel-management"><span>02</span><b>YouTube channel support</b><i>↗</i></a><a href="/services/digital-ads"><span>03</span><b>Digital advertising</b><i>↗</i></a><a href="/services/ai-ads"><span>04</span><b>AI-assisted creative</b><i>↗</i></a></div>
+    </div></section>
 
-<section className="section final-cta-section"><div className="container final-cta"><span className="eyebrow">YOUR NEXT STEP CAN START TODAY</span><h2>Make room for what’s next.</h2><p>Explore a career direction, see what you can learn or talk to our team before you decide.</p><div><a className="btn primary" href="/career-test">Find your direction <span>↗</span></a><a className="btn secondary-btn" href="/contact">Talk to our team</a></div></div></section>
-</main>}
+    <section className="ph-final section"><div className="container ph-final-panel"><span className="ph-eyebrow">YOUR NEXT STEP STARTS HERE</span><h2>Make room for what’s next.</h2><p>Explore a career direction, find a skill to build or talk to our team before you decide.</p><div><a className="ph-button ph-button-primary" href="/career-test">Find your direction <span>↗</span></a><a className="ph-button ph-button-outline" href="/contact">Talk to our team</a></div></div></section>
+  </main>;
+}
