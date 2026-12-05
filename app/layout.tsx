@@ -95,6 +95,23 @@ export default function RootLayout({
                 </div>
               </details>
             </nav>
+            <details className="mobile-nav">
+              <summary aria-label="Open navigation menu"><span aria-hidden="true">☰</span> <span>Menu</span></summary>
+              <nav className="mobile-nav-menu" aria-label="Mobile navigation">
+                <a href="/courses">Courses</a>
+                <a href="/career-test">Career test</a>
+                <a href="/career-guide">Career guide</a>
+                <a href="/career-roadmap">Career roadmap</a>
+                <a href="/resume-builder">Resume builder</a>
+                <a href="/services">Services</a>
+                <a href="/placement-support">Placement support</a>
+                <a href="/placements">Opportunities</a>
+                <a href="/blog">Insights &amp; blog</a>
+                <a href="/about">About us</a>
+                <a href="/faq">FAQs</a>
+                <a href="/contact">Contact</a>
+              </nav>
+            </details>
             <div className="nav-actions">
               <a className="btn primary nav-cta" href="/dashboard">
                 Student preview <span aria-hidden="true">↗</span>
