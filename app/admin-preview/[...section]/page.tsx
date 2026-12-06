@@ -1,5 +1,5 @@
 const sections: Record<string, { title: string; description: string; items: string[] }> = {
-  students: { title: "Student management", description: "Preview learner profiles, enrolments and progress tracking.", items: ["Student directory", "Course enrolments", "Learning progress", "Certificates"] },
+  crm: { title: "Central CRM", description: "Preview the unified lead and customer relationship workspace.", items: ["Enquiry pipeline", "Lead assignment", "Follow-up tracking", "Conversion reporting"] },\n  students: { title: "Student management", description: "Preview learner profiles, enrolments and progress tracking.", items: ["Student directory", "Course enrolments", "Learning progress", "Certificates"] },
   batches: { title: "Batch management", description: "Preview cohort planning and learner allocation.", items: ["Create learning batches", "Assign courses", "Track batch progress", "Attendance overview"] },
   placements: { title: "Placement CRM", description: "Preview employer opportunities and candidate pipeline.", items: ["Job opportunities", "Candidate applications", "Interview stages", "Placement outcomes"] },
   employers: { title: "Employer verification", description: "Preview employer onboarding and verification workflow.", items: ["Employer profiles", "Company details", "Verification status", "Job posting access"] },
