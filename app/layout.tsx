@@ -114,7 +114,7 @@ export default function RootLayout({
               </nav>
             </details>
             <div className="nav-actions">
-              <a className="btn primary nav-cta" href="/dashboard">
+              <a className="btn primary nav-cta" href="/student-preview">
                 Student preview <span aria-hidden="true">↗</span>
               </a>
             </div>
