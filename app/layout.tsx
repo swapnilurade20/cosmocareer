@@ -88,6 +88,7 @@ export default function RootLayout({
                 <summary>Explore</summary>
                 <div className="more-menu">
                   <a href="/placement-support">Placement support</a>
+                  <a href="/mcq">Course MCQ practice</a>
                   <a href="/placements">Opportunities</a>
                   <a href="/blog">Insights &amp; blog</a>
                   <a href="/about">About us</a>
@@ -103,6 +104,7 @@ export default function RootLayout({
                 <a href="/career-test">Career test</a>
                 <a href="/career-guide">Career guide</a>
                 <a href="/career-roadmap">Career roadmap</a>
+                <a href="/mcq">Course MCQ practice</a>
                 <a href="/resume-builder">Resume builder</a>
                 <a href="/services">Services</a>
                 <a href="/placement-support">Placement support</a>
