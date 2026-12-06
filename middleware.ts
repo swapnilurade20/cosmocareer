@@ -18,6 +18,11 @@ export async function middleware(req: NextRequest) {
   const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
   if (!supabaseUrl || !supabaseKey) {
+    if (path.startsWith("/admin/")) {
+      const preview = req.nextUrl.clone();
+      preview.pathname = "/admin-preview/" + path.slice("/admin/".length);
+      return NextResponse.rewrite(preview);
+    }
     const protectedPath = ["/admin", "/dashboard", "/teacher", "/employee", "/employer", "/counsellor", "/notifications", "/service-orders"]
       .some((prefix) => path === prefix || path.startsWith(prefix + "/"));
     if (protectedPath) {
@@ -52,6 +57,11 @@ export async function middleware(req: NextRequest) {
   };
 
   if (protectedPath && (!user || authError)) {
+    if (path.startsWith("/admin/")) {
+      const preview = req.nextUrl.clone();
+      preview.pathname = "/admin-preview/" + path.slice("/admin/".length);
+      return NextResponse.rewrite(preview);
+    }
     const login = new URL("/login", req.url);
     login.searchParams.set("next", path);
     return redirectWithCookies(login);
