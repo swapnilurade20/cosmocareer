@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import "./globals.css";
 import "./premium.css";
 import WebMCPRegistration from "@/components/webmcp-registration";
+import SiteThemeProvider from "@/components/SiteThemeProvider";
 
 const siteUrl = "https://growmorex.in";
 
@@ -71,6 +72,7 @@ export default function RootLayout({
       </head>
       <body>
         <WebMCPRegistration />
+        <SiteThemeProvider>
         <header className="site-header">
           <div className="nav-shell">
             <a className="brand" href="/" aria-label="CosmoCareer home">
@@ -163,6 +165,7 @@ export default function RootLayout({
             <span>Learn. Create. Grow.</span>
           </div>
         </footer>
+        </SiteThemeProvider>
       </body>
     </html>
   );
