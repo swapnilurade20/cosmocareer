@@ -1,19 +1,5 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { connectDB } from "@/lib/db";
+import ServiceOrder from "@/models/ServiceOrder";
 import { getCurrentProfile } from "@/lib/supabase/profile";
-
-export async function GET() {
-  try {
-    const profile = await getCurrentProfile();
-    if (!profile) return NextResponse.json({error:"Sign in required."},{status:401});
-    const supabase = await createSupabaseServerClient();
-    const {data:orders,error} = await supabase.from("service_orders")
-      .select("id,service_id,service_name,customer_id,customer_name,customer_email,customer_phone,brief,reference_urls,requested_deadline,total_amount,advance_required,assigned_to,status,payment_status,advance_paid,balance_paid,created_at")
-      .eq("customer_id",profile.id).order("created_at",{ascending:false}).limit(100);
-    if (error) throw error;
-    return NextResponse.json({orders:(orders??[]).map(o=>({_id:o.id,serviceName:o.service_name,status:o.status,createdAt:o.created_at,totalAmount:Number(o.total_amount),advanceRequired:Number(o.advance_required),paymentStatus:o.payment_status,brief:o.brief,advancePaid:Number(o.advance_paid??0),balancePaid:Number(o.balance_paid??0)}))});
-  } catch(error) {
-    console.error("Customer service orders GET failed:",error);
-    return NextResponse.json({error:"Unable to load your service orders."},{status:503});
-  }
-}
+export async function GET(){try{const profile=await getCurrentProfile();if(!profile)return NextResponse.json({error:"Sign in required."},{status:401});await connectDB();const orders=await ServiceOrder.find({customerId:profile.id}).sort({createdAt:-1}).limit(100).lean();return NextResponse.json({orders:orders.map(o=>({_id:String(o._id),serviceName:o.serviceName,status:o.status,createdAt:o.createdAt,totalAmount:o.totalAmount,advanceRequired:o.advanceRequired,paymentStatus:o.paymentStatus,brief:o.brief,advancePaid:o.advancePaid?o.advanceRequired:0,balancePaid:o.balancePaid?Math.max(0,o.totalAmount-o.advanceRequired):0}))});}catch(e){console.error("MongoDB service orders GET:",e);return NextResponse.json({error:"Unable to load your service orders."},{status:503});}}
