@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import type { CSSProperties, FormEvent } from "react";
 
 type DemoRecord = { id: string; title: string; category: string; status: string; details: string; amount: string };
 const seed: Record<string, DemoRecord[]> = {
@@ -54,7 +55,7 @@ const seed: Record<string, DemoRecord[]> = {
 };
 
 const titles: Record<string,string> = {crm:"Central CRM",students:"Student management",courses:"Course management",batches:"Batch management",placements:"Placement CRM",employers:"Employer management",services:"Service catalogue","service-orders":"Service orders",payments:"Payments & transactions","assessment-results":"Assessment results",workspace:"Admin workspace"};
-const inputStyle: React.CSSProperties = {width:"100%",padding:"11px 12px",border:"1px solid #d8deea",borderRadius:10,background:"#fff",color:"#17233b",font:"inherit",boxSizing:"border-box"};
+const inputStyle: CSSProperties = {width:"100%",padding:"11px 12px",border:"1px solid #d8deea",borderRadius:10,background:"#fff",color:"#17233b",font:"inherit",boxSizing:"border-box"};
 const buttonStyle: React.CSSProperties = {border:0,borderRadius:9,padding:"10px 13px",fontWeight:700,cursor:"pointer",background:"#5146d2",color:"#fff"};
 const keyFor = (section:string) => "cosmocareer-admin-demo-v1:"+section;
 
@@ -76,7 +77,7 @@ export default function DemoAdminPanel({section}:{section:string}) {
   const filtered=useMemo(()=>records.filter(r=>(r.title+" "+r.category+" "+r.status+" "+r.details).toLowerCase().includes(query.toLowerCase())),[records,query]);
   function startEdit(record:DemoRecord){setEditing(record.id);setDraft({title:record.title,category:record.category,status:record.status,details:record.details,amount:record.amount});}
   function saveEdit(){if(!draft.title.trim())return;setRecords(old=>old.map(r=>r.id===editing?{...r,...draft,title:draft.title.trim()}:r));setEditing("");setNotice("Demo record updated and saved in this browser.");}
-  function addRecord(e:React.FormEvent){e.preventDefault();if(!draft.title.trim())return;setRecords(old=>[{id:"demo-"+Date.now(),...draft,title:draft.title.trim()},...old]);setDraft({title:"",category:"",status:"New",details:"",amount:""});setAdding(false);setNotice("Demo record added and saved in this browser.");}
+  function addRecord(e:FormEvent){e.preventDefault();if(!draft.title.trim())return;setRecords(old=>[{id:"demo-"+Date.now(),...draft,title:draft.title.trim()},...old]);setDraft({title:"",category:"",status:"New",details:"",amount:""});setAdding(false);setNotice("Demo record added and saved in this browser.");}
   function reset(){if(!window.confirm("Reset this section to its original sample data? Your demo edits in this section will be lost."))return;setRecords(seed[section]||seed.workspace);setEditing("");localStorage.removeItem(keyFor(section));setNotice("This demo section has been reset.");}
   const formFields=<>
     <label style={{display:"grid",gap:5,fontSize:12,fontWeight:700}}>Name / title<input required style={inputStyle} value={draft.title} onChange={e=>setDraft({...draft,title:e.target.value})}/></label>
