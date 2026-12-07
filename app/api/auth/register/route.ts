@@ -35,6 +35,6 @@ export async function POST(req: NextRequest) {
     return response;
   } catch (error) {
     console.error("MongoDB registration failed:", error);
-    return NextResponse.json({ error: "Unable to create account right now. Please try again." }, { status: 500 });
+    return NextResponse.json({ error: !process.env.MONGODB_URI ? "Server setup incomplete: MongoDB connection is not configured." : !process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 32 ? "Server setup incomplete: authentication secret is missing or invalid." : "Unable to create account. Check the server logs and /api/health/auth diagnostic." , code: !process.env.MONGODB_URI ? "MONGODB_NOT_CONFIGURED" : !process.env.AUTH_SECRET || process.env.AUTH_SECRET.length < 32 ? "AUTH_SECRET_NOT_CONFIGURED" : "REGISTRATION_FAILED" }, { status: 500 });
   }
 }
