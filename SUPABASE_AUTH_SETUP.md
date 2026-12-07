@@ -1,50 +1,52 @@
-# CosmoCareer — Supabase authentication and staging setup
+# CosmoCareer — MongoDB Atlas deployment setup
 
-## Current migration architecture
-
-- Supabase Auth is the credential and session provider.
-- The `profiles` table stores account identity details and roles; `staff_permissions` stores staff permissions.
-- Course, curriculum, enrolment, lesson progress, quizzes, assignments, certificates, payments, placement, employer, service-order, notification, attendance and related application data are read from or written to the existing Supabase tables by the migrated API routes.
-- The application uses the Supabase SSR cookie session. The server-only Supabase service-role client is used only for operations that require elevated access. Never expose its key in browser code or use a `NEXT_PUBLIC_` variable for it.
-- MongoDB and its environment variable are being retained as a rollback precaution until the remaining non-API code paths and staging workflows have been audited. Do not delete the MongoDB database or remove its environment variable yet.
+CosmoCareer now uses MongoDB Atlas for authentication, accounts, learning data, payments, placements, services, notifications and global website settings. Supabase is no longer part of the runtime architecture. There are no existing accounts to migrate.
 
 ## Required Hostinger environment variables
 
-Configure these in the Node.js application environment for the staging deployment:
+Set these in the Hostinger Node.js application environment. Never commit real values to GitHub.
 
-- `NEXT_PUBLIC_SUPABASE_URL`: the existing Supabase project's URL.
-- `NEXT_PUBLIC_SUPABASE_ANON_KEY`: the project's publishable/anon key.
-- `SUPABASE_SERVICE_ROLE_KEY`: the project's service-role secret. Server-side only.
-- Keep `MONGODB_URI` and `AUTH_SECRET` during the migration/rollback period.
-- Keep any existing SMTP and Razorpay variables needed by the contact and payment features.
+- `MONGODB_URI`: MongoDB Atlas connection string, including the database name `cosmocareer`.
+- `AUTH_SECRET`: a cryptographically random secret of at least 32 characters.
+- `ADMIN_EMAIL`: email address for the first administrator.
+- `ADMIN_PASSWORD`: strong initial administrator password, at least 14 characters.
+- `ADMIN_NAME`: administrator display name.
 
-Never commit environment values to GitHub, paste secret keys into source files, or expose the service-role key in client-side code. If a secret has been shared publicly or in an untrusted screenshot, rotate it.
+Keep any feature-specific values already in use, including Razorpay keys for course checkout, Resend keys for email notifications, and SMTP settings if the contact form uses them.
 
-## Existing Supabase project
+## MongoDB Atlas network access
 
-Use the existing Supabase project and its existing tables. Do not create a second project or recreate the tables.
+1. In MongoDB Atlas, create or select the CosmoCareer database cluster.
+2. Create a database user with read/write access to the application database.
+3. Add the Hostinger application server's outbound IP address to Network Access. Use the provider's documented outbound IPs; avoid opening access to the whole internet unless there is no fixed-IP alternative and you understand the security trade-off.
+4. Copy the connection string and replace the username/password placeholders. URL-encode special characters in the password.
+5. Add the completed connection string as `MONGODB_URI` in Hostinger.
 
-1. In Supabase, confirm Authentication → Providers → Email is enabled.
-2. In Authentication → URL Configuration, set the Site URL to the staging origin while testing (for example, `https://staging.example.com`) and add the exact staging origin to the allowed redirect URLs if your auth configuration requires it.
-3. Decide whether email confirmation is enabled. When it is enabled, the signup page now displays a confirmation instruction instead of sending the user to a protected dashboard without a session.
-4. Confirm the deployed staging application has all required environment variables, then restart/redeploy that staging application so the Node.js process receives them.
+## Create the first administrator
 
-Do not change the production Site URL or production deployment as part of staging tests.
+After the environment variables are configured, run the repository script from the application directory:
 
-## Staging verification checklist
+```bash
+npm run seed:admin
+```
 
-- Register a new learner with a unique email address.
-- If email confirmation is enabled, verify the confirmation email arrives, open its link, and then sign in.
-- If email confirmation is disabled, verify signup creates a usable session and the dashboard opens.
-- Sign in, refresh the page, navigate to a protected route, and sign out. Confirm the session persists only while signed in.
-- Confirm the new user has exactly one matching `profiles` row with role `student` and an active status.
-- Verify student access is restricted to their own profile, enrolments, progress, submissions, applications and notifications.
-- Verify staff/admin operations against the actual `staff_permissions` values and database RLS policies.
-- Test course enrolment, lesson progress, quiz submission/review, assignment submission/grading and certificate issue/verification.
-- Test employer verification, job posting/application and service-order workflows.
-- Test Razorpay using test credentials and a captured test payment. Confirm a payment cannot create an enrolment until the server verifies the captured payment.
-- Review Hostinger application logs and Supabase Auth/database logs for failed requests and policy errors.
+The script creates or resets the administrator account in MongoDB using the server environment values. Do not expose this script through a public API route. After the first successful login, use the admin user-management screen to create staff accounts.
 
-## Important cutover rule
+## Deploy and verify
 
-A successful Next.js build confirms compilation only. It does not confirm that the live Supabase schema, RLS policies, email delivery, payment gateway, or user workflows work correctly. Keep production on `main` and do not merge `supabase-rebuild` until staging checks pass and the production cutover is explicitly approved.
+1. Deploy the `main` branch from Hostinger.
+2. Confirm the application starts and connects to MongoDB Atlas in Hostinger logs.
+3. Run `npm run seed:admin` once to provision the initial admin.
+4. Register a student account and verify login, logout and refresh persistence.
+5. Test free enrolment, paid checkout with Razorpay test credentials, lesson progress, quizzes, assignments, certificates and verification.
+6. Test employer profile review, job posting, job applications, service requests, notifications and admin reports.
+7. Test the global light/dark setting from an authenticated admin account and verify it applies to public pages in a separate browser session.
+
+A successful build alone does not verify database connectivity, payment capture, email delivery or end-to-end workflows. Review Hostinger application logs after each test.
+
+## Security notes
+
+- Keep `AUTH_SECRET`, `MONGODB_URI`, `ADMIN_PASSWORD`, Razorpay secrets and email API keys server-side only.
+- Do not add these secrets to client-side `NEXT_PUBLIC_*` variables.
+- Use a unique strong administrator password and rotate it after any accidental disclosure.
+- Back up MongoDB before making production schema or data changes.
