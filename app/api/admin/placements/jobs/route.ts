@@ -1,35 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-import { getCurrentProfile } from "@/lib/supabase/profile";
-import { getSupabaseAdmin } from "@/lib/supabase-auth";
-
-const schema = z.object({
-  title:z.string().trim().min(3).max(160), company:z.string().trim().min(2).max(120),
-  location:z.string().trim().min(2).max(120), employmentType:z.enum(["full-time","internship","contract","remote"]),
-  description:z.string().trim().min(20).max(12000), requirements:z.array(z.string().trim().min(1).max(300)).max(30).default([]),
-  skills:z.array(z.string().trim().min(1).max(80)).max(30).default([]), salaryMin:z.number().min(0).optional(),
-  salaryMax:z.number().min(0).optional(), applyBy:z.string().datetime().optional(), isPublished:z.boolean().default(false),
-}).refine(v=>v.salaryMin===undefined||v.salaryMax===undefined||v.salaryMax>=v.salaryMin);
-async function authorized() {
-  const p = await getCurrentProfile();
-  if (!p || !p.isActive || !(p.role === "admin" || p.permissions.includes("placements.manage"))) return null;
-  return p;
-}
-export async function GET() {
-  const p=await authorized(); if(!p) return NextResponse.json({error:"Placement management permission required."},{status:403});
-  try { const admin=getSupabaseAdmin(); const {data,error}=await admin.from("placement_jobs").select("*").order("created_at",{ascending:false}); if(error) throw error; return NextResponse.json({jobs:data??[]}); }
-  catch(e){console.error("Admin placement jobs GET:",e);return NextResponse.json({error:"Unable to load jobs."},{status:503});}
-}
-export async function POST(req:NextRequest) {
-  const p=await authorized(); if(!p) return NextResponse.json({error:"Placement management permission required."},{status:403});
-  const parsed=schema.safeParse(await req.json().catch(()=>null)); if(!parsed.success)return NextResponse.json({error:"Invalid job details."},{status:400});
-  try {
-    const v=parsed.data, admin=getSupabaseAdmin();
-    const {data,error}=await admin.from("placement_jobs").insert({
-      title:v.title,company:v.company,location:v.location,employment_type:v.employmentType,description:v.description,
-      requirements:v.requirements.join("\n"),skills:v.skills,salary_min:v.salaryMin??null,salary_max:v.salaryMax??null,
-      apply_by:v.applyBy??null,is_published:v.isPublished,created_by:p.id,
-    }).select("*").single();
-    if(error) throw error; return NextResponse.json({job:data},{status:201});
-  } catch(e){console.error("Admin placement job POST:",e);return NextResponse.json({error:"Unable to create job."},{status:500});}
-}
+import {NextRequest,NextResponse} from "next/server";
+import {z} from "zod";
+import mongoose from "mongoose";
+import {connectDB} from "@/lib/db";
+import {getCurrentProfile} from "@/lib/supabase/profile";
+import PlacementJob from "@/models/PlacementJob";
+const schema=z.object({title:z.string().trim().min(3).max(160),company:z.string().trim().min(2).max(120),location:z.string().trim().min(2).max(120),employmentType:z.enum(["full-time","internship","contract","remote"]),description:z.string().trim().min(20).max(12000),requirements:z.array(z.string().trim().min(1).max(300)).max(30).default([]),skills:z.array(z.string().trim().min(1).max(80)).max(30).default([]),salaryMin:z.number().min(0).optional(),salaryMax:z.number().min(0).optional(),applyBy:z.string().datetime().optional(),isPublished:z.boolean().default(false)}).refine(v=>v.salaryMin===undefined||v.salaryMax===undefined||v.salaryMax>=v.salaryMin);
+async function authorized(){const p=await getCurrentProfile();return p?.isActive&&(p.role==="admin"||p.permissions.includes("placements.manage"))?p:null;}
+export async function GET(){const p=await authorized();if(!p)return NextResponse.json({error:"Placement management permission required."},{status:403});try{await connectDB();const jobs=await PlacementJob.find().sort({createdAt:-1}).lean();return NextResponse.json({jobs:jobs.map(j=>({...j,_id:String(j._id),employment_type:j.employmentType,is_published:j.isPublished,apply_by:j.applyBy,salary_min:j.salaryMin,salary_max:j.salaryMax,created_at:j.createdAt}))});}catch(e){console.error(e);return NextResponse.json({error:"Unable to load jobs."},{status:503});}}
+export async function POST(req:NextRequest){const p=await authorized();if(!p)return NextResponse.json({error:"Placement management permission required."},{status:403});const parsed=schema.safeParse(await req.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Invalid job details."},{status:400});try{await connectDB();const v=parsed.data;const job=await PlacementJob.create({title:v.title,company:v.company,location:v.location,employmentType:v.employmentType,description:v.description,requirements:v.requirements,skills:v.skills,salaryMin:v.salaryMin,salaryMax:v.salaryMax,applyBy:v.applyBy?new Date(v.applyBy):undefined,isPublished:v.isPublished,createdBy:p.id});return NextResponse.json({job:{...job.toObject(),_id:String(job._id),employment_type:job.employmentType,is_published:job.isPublished}},{status:201});}catch(e){console.error(e);return NextResponse.json({error:"Unable to create job."},{status:503});}}
