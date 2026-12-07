@@ -1,10 +1,13 @@
-name: CosmoCareer staging build
+name: CosmoCareer build verification
 
 on:
   push:
     branches:
-      - supabase-rebuild
+      - main
       - redesign/premium-cosmocareer
+  pull_request:
+    branches:
+      - main
   workflow_dispatch:
 
 permissions:
@@ -17,18 +20,16 @@ jobs:
     timeout-minutes: 20
     env:
       NEXT_TELEMETRY_DISABLED: "1"
-      NEXT_PUBLIC_SUPABASE_URL: "https://example.supabase.co"
-      NEXT_PUBLIC_SUPABASE_ANON_KEY: "sb_publishable_build_placeholder"
-      SUPABASE_SERVICE_ROLE_KEY: "sb_secret_build_placeholder"
-      AUTH_SECRET: "build-only-placeholder-secret"
+      AUTH_SECRET: "build-only-placeholder-secret-with-at-least-32-characters"
       MONGODB_URI: "mongodb://127.0.0.1:27017/cosmocareer_build"
     steps:
-      - name: Checkout staging branch
+      - name: Checkout
         uses: actions/checkout@v4
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
+          cache: "npm"
       - name: Install dependencies
         run: npm install
       - name: Build application
