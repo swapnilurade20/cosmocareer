@@ -1,4 +1,5 @@
 import DemoAdminPanel from "../DemoAdminPanel";
+import DemoAdminTheme from "../DemoAdminTheme";
 
 const sections: Record<string, { title: string; description: string }> = {
   crm: { title: "Central CRM", description: "Manage sample enquiries, lead stages, owners and follow-up notes." },
@@ -17,7 +18,7 @@ export default async function AdminSectionPreview({ params }: { params: Promise<
   const { section } = await params;
   const key = section.join("/");
   const data = sections[key] || { title: key.split("/").pop()?.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase()) || "Admin section", description: "Interactive sample workspace for this CosmoCareer administration area." };
-  return <main style={{ background: "#f4f6fb", minHeight: "75vh", padding: "38px 0 76px", color: "#18233c" }}>
+  return <DemoAdminTheme><main style={{ background: "#f4f6fb", minHeight: "75vh", padding: "38px 0 76px", color: "#18233c" }}>
     <div style={{ width: "min(1080px,92%)", margin: "auto" }}>
       <a href="/admin-preview" style={{ color: "#5146d2", fontWeight: 700 }}>← Admin demo overview</a>
       <p style={{ color: "#6257e8", fontSize: 12, fontWeight: 800, letterSpacing: 2, marginTop: 24 }}>COSMOCAREER · INTERACTIVE DEMO</p>
@@ -30,5 +31,5 @@ export default async function AdminSectionPreview({ params }: { params: Promise<
         <a href="/login?next=/admin" style={{ display: "inline-block", background: "#5146d2", color: "#fff", padding: "11px 16px", borderRadius: 9, textDecoration: "none", fontWeight: 700 }}>Admin sign in</a>
       </div>
     </div>
-  </main>;
+  </main></DemoAdminTheme>;
 }
