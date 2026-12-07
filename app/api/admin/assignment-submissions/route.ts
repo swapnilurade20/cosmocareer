@@ -1,54 +1,13 @@
-import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-import { getCurrentProfile } from "@/lib/supabase/profile";
-import { getSupabaseAdmin } from "@/lib/supabase-auth";
-
-const schema = z.object({
-  submissionId: z.string().uuid(),
-  decision: z.enum(["approved", "resubmit"]),
-  score: z.number().min(0),
-  feedback: z.string().trim().min(2).max(5000),
-});
-async function authorize(permission: string) {
-  const p = await getCurrentProfile();
-  return p?.isActive && (p.role === "admin" || p.permissions.includes(permission)) ? p : null;
-}
-export async function GET(_req: NextRequest) {
-  if (!await authorize("enrollments.read")) return NextResponse.json({ error: "Submission read permission required." }, { status: 403 });
-  try {
-    const admin = getSupabaseAdmin();
-    const { data, error } = await admin.from("assignment_submissions")
-      .select("*,assignments:assignment_id(id,title,course_id,courses:course_id(id,title)),profiles:student_id(id,full_name,email)")
-      .order("submitted_at", { ascending: true }).limit(200);
-    if (error) throw error;
-    return NextResponse.json({ submissions: data ?? [] });
-  } catch (error) {
-    console.error("Admin assignment submissions GET:", error);
-    return NextResponse.json({ error: "Unable to load submissions." }, { status: 503 });
-  }
-}
-export async function PATCH(req: NextRequest) {
-  const p = await authorize("enrollments.manage");
-  if (!p) return NextResponse.json({ error: "Submission management permission required." }, { status: 403 });
-  const parsed = schema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid review details." }, { status: 400 });
-  try {
-    const admin = getSupabaseAdmin();
-    const { data: submission, error: loadError } = await admin.from("assignment_submissions")
-      .select("id,status,assignment_id,assignments:assignment_id(max_score)").eq("id", parsed.data.submissionId).maybeSingle();
-    if (loadError) throw loadError;
-    if (!submission) return NextResponse.json({ error: "Submission not found." }, { status: 404 });
-    if (submission.status === "graded") return NextResponse.json({ error: "This submission is already graded. Ask an administrator to reopen it if needed." }, { status: 409 });
-    const assignment = Array.isArray(submission.assignments) ? submission.assignments[0] : submission.assignments;
-    if (parsed.data.score > Number(assignment?.max_score ?? 0)) return NextResponse.json({ error: "Score exceeds assignment maximum." }, { status: 400 });
-    const { data, error } = await admin.from("assignment_submissions").update({
-      status: parsed.data.decision === "approved" ? "graded" : "resubmission",
-      score: parsed.data.score, feedback: parsed.data.feedback, graded_by: p.id, graded_at: new Date().toISOString(),
-    }).eq("id", parsed.data.submissionId).select("*").single();
-    if (error) throw error;
-    return NextResponse.json({ submission: data });
-  } catch (error) {
-    console.error("Admin assignment submission review:", error);
-    return NextResponse.json({ error: "Unable to review submission." }, { status: 503 });
-  }
-}
+import {NextRequest,NextResponse} from "next/server";
+import {z} from "zod";
+import mongoose from "mongoose";
+import {connectDB} from "@/lib/db";
+import {getCurrentProfile} from "@/lib/supabase/profile";
+import AssignmentSubmission from "@/models/AssignmentSubmission";
+import Assignment from "@/models/Assignment";
+import Course from "@/models/Course";
+import User from "@/models/User";
+const schema=z.object({submissionId:z.string().min(1),decision:z.enum(["approved","resubmit"]),score:z.number().min(0),feedback:z.string().trim().min(2).max(5000)});
+async function authorize(permission:string){const p=await getCurrentProfile();return p?.isActive&&(p.role==="admin"||p.permissions.includes(permission))?p:null;}
+export async function GET(){if(!await authorize("enrollments.read"))return NextResponse.json({error:"Submission read permission required."},{status:403});try{await connectDB();const rows=await AssignmentSubmission.find().sort({submittedAt:1}).limit(200).populate({path:"assignmentId",model:Assignment,select:"title courseId",populate:{path:"courseId",model:Course,select:"title"}}).populate({path:"studentId",model:User,select:"name email"}).lean();return NextResponse.json({submissions:rows.map(s=>{const a=s.assignmentId as any,u=s.studentId as any;return {...s,_id:String(s._id),assignment_id:a?{id:String(a._id),title:a.title,course_id:a.courseId?{id:String(a.courseId._id),title:a.courseId.title}:null}:null,profiles:u?{id:String(u._id),full_name:u.name,email:u.email}:null,submitted_at:s.submittedAt,attempt_count:s.attemptCount};})});}catch(e){console.error(e);return NextResponse.json({error:"Unable to load submissions."},{status:503});}}
+export async function PATCH(req:NextRequest){const p=await authorize("enrollments.manage");if(!p)return NextResponse.json({error:"Submission management permission required."},{status:403});const parsed=schema.safeParse(await req.json().catch(()=>null));if(!parsed.success||!mongoose.isValidObjectId(parsed.data?.submissionId))return NextResponse.json({error:"Invalid review details."},{status:400});try{await connectDB();const s=await AssignmentSubmission.findById(parsed.data.submissionId);if(!s)return NextResponse.json({error:"Submission not found."},{status:404});if(s.status==="graded")return NextResponse.json({error:"This submission is already graded. Ask an administrator to reopen it if needed."},{status:409});const a=await Assignment.findById(s.assignmentId).select("maxScore").lean();if(!a||parsed.data.score>a.maxScore)return NextResponse.json({error:"Score exceeds assignment maximum."},{status:400});s.status=parsed.data.decision==="approved"?"graded":"resubmission";s.score=parsed.data.score;s.feedback=parsed.data.feedback;s.gradedBy=new mongoose.Types.ObjectId(p.id);s.gradedAt=new Date();await s.save();return NextResponse.json({submission:{...s.toObject(),_id:String(s._id),submitted_at:s.submittedAt,graded_at:s.gradedAt}});}catch(e){console.error(e);return NextResponse.json({error:"Unable to review submission."},{status:503});}}
