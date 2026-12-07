@@ -10,7 +10,7 @@ const schema = z.object({
   email: z.string().trim().email().max(254),
   password: z.string().min(10).max(128),
   phone: z.string().trim().max(20).optional(),
-  preferredLanguage: z.enum(["en", "hi"]).default("en"),
+  preferredLanguage: z.enum(["en", "hi", "mr"]).default("en"),
 });
 
 export async function POST(req: NextRequest) {
