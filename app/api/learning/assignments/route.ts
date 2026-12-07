@@ -1,32 +1,20 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { getCurrentProfile } from "@/lib/supabase/profile";
-
-export async function GET(req: NextRequest) {
-  try {
-    const profile = await getCurrentProfile();
-    if (!profile) return NextResponse.json({ error: "Please sign in." }, { status: 401 });
-    const courseId = req.nextUrl.searchParams.get("courseId");
-    if (!courseId) return NextResponse.json({ error: "courseId is required." }, { status: 400 });
-    const supabase = await createSupabaseServerClient();
-    const { data: enrollment } = await supabase.from("enrollments").select("id")
-      .eq("student_id", profile.id).eq("course_id", courseId).eq("status", "active").maybeSingle();
-    if (!enrollment) return NextResponse.json({ error: "Enrolment required." }, { status: 403 });
-
-    const { data: assignments, error } = await supabase.from("assignments")
-      .select("id,course_id,module_id,title,instructions,due_at,max_score,created_at")
-      .eq("course_id", courseId).eq("is_published", true).order("created_at", { ascending: true });
-    if (error) throw error;
-    const ids = (assignments ?? []).map((a) => a.id);
-    const { data: submissions, error: submissionError } = ids.length
-      ? await supabase.from("assignment_submissions")
-          .select("id,assignment_id,status,score,feedback,submitted_at,graded_at,attempt_count")
-          .eq("student_id", profile.id).in("assignment_id", ids)
-      : { data: [], error: null };
-    if (submissionError) throw submissionError;
-    return NextResponse.json({ assignments: assignments ?? [], submissions: submissions ?? [] });
-  } catch (error) {
-    console.error("Supabase assignments GET failed:", error);
-    return NextResponse.json({ error: "Unable to load assignments." }, { status: 503 });
-  }
+import {NextRequest,NextResponse} from "next/server";
+import mongoose from "mongoose";
+import {connectDB} from "@/lib/db";
+import {getCurrentProfile} from "@/lib/supabase/profile";
+import Enrollment from "@/models/Enrollment";
+import Assignment from "@/models/Assignment";
+import AssignmentSubmission from "@/models/AssignmentSubmission";
+export async function GET(req:NextRequest){
+ try{
+  const profile=await getCurrentProfile();if(!profile)return NextResponse.json({error:"Please sign in."},{status:401});
+  const courseId=req.nextUrl.searchParams.get("courseId");if(!courseId||!mongoose.isValidObjectId(courseId)||!mongoose.isValidObjectId(profile.id))return NextResponse.json({error:"A valid courseId is required."},{status:400});
+  await connectDB();const studentId=new mongoose.Types.ObjectId(profile.id),courseObjectId=new mongoose.Types.ObjectId(courseId);
+  const enrollment=await Enrollment.findOne({studentId,courseId:courseObjectId,status:"active"}).select("_id").lean();
+  if(!enrollment)return NextResponse.json({error:"Enrolment required."},{status:403});
+  const assignments=await Assignment.find({courseId:courseObjectId,isPublished:true}).sort({createdAt:1}).lean();
+  const ids=assignments.map(a=>a._id);
+  const submissions=ids.length?await AssignmentSubmission.find({studentId,assignmentId:{$in:ids}}).lean():[];
+  return NextResponse.json({assignments:assignments.map(a=>({id:String(a._id),course_id:String(a.courseId),module_id:a.moduleId?String(a.moduleId):null,title:a.title,instructions:a.instructions,due_at:a.dueAt,max_score:a.maxScore,created_at:a.createdAt})),submissions:submissions.map(s=>({id:String(s._id),assignment_id:String(s.assignmentId),status:s.status,score:s.score??null,feedback:s.feedback,submitted_at:s.submittedAt,graded_at:s.gradedAt??null,attempt_count:s.attemptCount}))});
+ }catch(error){console.error("MongoDB assignments GET:",error);return NextResponse.json({error:"Unable to load assignments."},{status:503});}
 }
