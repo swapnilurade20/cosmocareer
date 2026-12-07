@@ -1,19 +1,14 @@
 import { NextResponse } from "next/server";
-import { createSupabaseServerClient } from "@/lib/supabase/server";
-
+import { connectDB } from "@/lib/db";
+import Course from "@/models/Course";
 export async function GET() {
   try {
-    const supabase=await createSupabaseServerClient();
-    const {data,error}=await supabase.from("courses")
-      .select("id,title,slug,short_description,description,category,level,duration_weeks,price,language")
-      .eq("is_published",true).order("created_at",{ascending:false});
-    if(error) throw error;
-    const courses=(data??[]).map(course=>({
-      ...course,shortDescription:course.short_description,durationWeeks:course.duration_weeks
-    }));
-    return NextResponse.json({courses},{headers:{"Cache-Control":"no-store"}});
-  } catch(error) {
-    console.error("Supabase public course catalogue failed:",error);
-    return NextResponse.json({error:"Course catalogue is temporarily unavailable. Please try again shortly."},{status:503,headers:{"Cache-Control":"no-store"}});
+    await connectDB();
+    const rows = await Course.find({ isPublished: true }).sort({ createdAt: -1 }).lean();
+    const courses = rows.map((c) => ({ id: String(c._id), title: c.title, slug: c.slug, short_description: c.shortDescription, shortDescription: c.shortDescription, description: c.description, category: c.category, level: c.level, duration_weeks: c.durationWeeks, durationWeeks: c.durationWeeks, price: c.price, language: c.language }));
+    return NextResponse.json({ courses }, { headers: { "Cache-Control": "no-store" } });
+  } catch (error) {
+    console.error("MongoDB public course catalogue failed:", error);
+    return NextResponse.json({ error: "Course catalogue is temporarily unavailable. Please try again shortly." }, { status: 503 });
   }
 }
