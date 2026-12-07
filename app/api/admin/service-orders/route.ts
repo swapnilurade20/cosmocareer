@@ -1,89 +1,18 @@
-import { NextRequest, NextResponse } from "next/server";
-import { z } from "zod";
-import { getCurrentProfile } from "@/lib/supabase/profile";
-import { getSupabaseAdmin } from "@/lib/supabase-auth";
-
-const statuses = ["new","reviewing","awaiting_advance","in_progress","review","completed","cancelled"] as const;
-const schema = z.object({
-  id: z.string().uuid(),
-  status: z.enum(statuses).optional(),
-  assignedTo: z.string().uuid().or(z.literal("")).optional(),
-  note: z.string().trim().min(1).max(2000).optional(),
-  advancePaid: z.number().min(0).optional(),
-  balancePaid: z.number().min(0).optional(),
-}).refine(v => Object.keys(v).some(k => k !== "id"));
-async function authorize() {
-  const p = await getCurrentProfile();
-  return p?.isActive && (p.role === "admin" || p.permissions.includes("services.manage")) ? p : null;
-}
-export async function GET() {
-  if (!await authorize()) return NextResponse.json({ error: "Services management permission required." }, { status: 403 });
-  try {
-    const admin = getSupabaseAdmin();
-    const { data, error } = await admin.from("service_orders")
-      .select("*,assigned_staff:profiles!service_orders_assigned_to_fkey(id,full_name,email),customer:profiles!service_orders_customer_id_fkey(id,full_name,email,phone),service_order_staff_notes(id,staff_id,note,created_at)")
-      .order("created_at", { ascending: false }).limit(300);
-    if (error) throw error;
-    return NextResponse.json({ orders: data ?? [] });
-  } catch (error) {
-    console.error("Admin service orders GET:", error);
-    return NextResponse.json({ error: "Unable to load service orders." }, { status: 503 });
-  }
-}
-export async function PATCH(req: NextRequest) {
-  const actor = await authorize();
-  if (!actor) return NextResponse.json({ error: "Services management permission required." }, { status: 403 });
-  const parsed = schema.safeParse(await req.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "Invalid service order update." }, { status: 400 });
-  const v = parsed.data, admin = getSupabaseAdmin();
-  try {
-    const { data: current, error: loadError } = await admin.from("service_orders").select("*").eq("id", v.id).maybeSingle();
-    if (loadError) throw loadError;
-    if (!current) return NextResponse.json({ error: "Order not found." }, { status: 404 });
-    const patch: Record<string, unknown> = {};
-    if (v.status !== undefined) patch.status = v.status;
-    if (v.assignedTo !== undefined) {
-      if (v.assignedTo === "") patch.assigned_to = null;
-      else {
-        const { data: staff, error } = await admin.from("profiles").select("id,role,is_active").eq("id", v.assignedTo).maybeSingle();
-        if (error) throw error;
-        if (!staff || !staff.is_active || !["admin","teacher","employee"].includes(staff.role)) {
-          return NextResponse.json({ error: "Assigned account must be an active admin, teacher or employee." }, { status: 400 });
-        }
-        patch.assigned_to = staff.id;
-      }
-    }
-    if (v.advancePaid !== undefined || v.balancePaid !== undefined) {
-      const advance = v.advancePaid ?? Number(current.advance_paid);
-      const balance = v.balancePaid ?? Number(current.balance_paid);
-      if (advance < 0 || balance < 0 || advance + balance > Number(current.total_amount)) {
-        return NextResponse.json({ error: "Payment amounts must be valid and cannot exceed the order total." }, { status: 400 });
-      }
-      patch.advance_paid = advance;
-      patch.balance_paid = balance;
-      patch.payment_status = advance + balance === 0 ? "unpaid" : advance + balance >= Number(current.total_amount) ? "paid" : "partially_paid";
-    }
-    let updated = current;
-    if (Object.keys(patch).length) {
-      const { data, error } = await admin.from("service_orders").update(patch).eq("id", v.id).select("*").single();
-      if (error) throw error;
-      updated = data;
-    }
-    if (v.note) {
-      const { error } = await admin.from("service_order_staff_notes").insert({ order_id: v.id, staff_id: actor.id, note: v.note });
-      if (error) throw error;
-    }
-    if (v.status !== undefined && v.status !== current.status) {
-      const { error } = await admin.from("notifications").insert({
-        user_id: current.customer_id, title: "Service order updated",
-        message: "Your " + current.service_name + " order status is now " + v.status.replace(/_/g, " ") + ".",
-        href: "/service-orders", category: "general",
-      });
-      if (error) console.error("Service order notification failed:", error);
-    }
-    return NextResponse.json({ order: updated });
-  } catch (error) {
-    console.error("Admin service order PATCH:", error);
-    return NextResponse.json({ error: "Unable to update service order." }, { status: 503 });
-  }
-}
+import {NextRequest,NextResponse} from "next/server";
+import {z} from "zod";
+import mongoose from "mongoose";
+import {connectDB} from "@/lib/db";
+import {getCurrentProfile} from "@/lib/supabase/profile";
+import ServiceOrder from "@/models/ServiceOrder";
+import User from "@/models/User";
+import Notification from "@/models/Notification";
+const statuses=["new","reviewing","awaiting_advance","in_progress","review","completed","cancelled"] as const;
+const schema=z.object({id:z.string().min(1),status:z.enum(statuses).optional(),assignedTo:z.string().optional(),note:z.string().trim().min(1).max(2000).optional(),advancePaid:z.number().min(0).optional(),balancePaid:z.number().min(0).optional()}).refine(v=>Object.keys(v).some(k=>k!=="id"));
+async function authorize(){const p=await getCurrentProfile();return p?.isActive&&(p.role==="admin"||p.permissions.includes("services.manage"))?p:null;}
+export async function GET(){if(!await authorize())return NextResponse.json({error:"Services management permission required."},{status:403});try{await connectDB();const orders=await ServiceOrder.find().sort({createdAt:-1}).limit(300).lean();const ids=[...new Set(orders.flatMap(o=>[o.customerId,o.assignedTo].filter(Boolean)))];const users=ids.filter(mongoose.isValidObjectId).length?await User.find({_id:{$in:ids.filter(mongoose.isValidObjectId)}}).select("name email phone").lean():[];const map=new Map(users.map(u=>[String(u._id),u]));return NextResponse.json({orders:orders.map(o=>({_id:String(o._id),id:String(o._id),service_id:o.serviceId,service_name:o.serviceName,customer_id:o.customerId,customer_name:o.customerName,customer_email:o.customerEmail,customer_phone:o.customerPhone,brief:o.brief,reference_urls:o.referenceUrls,requested_deadline:o.requestedDeadline,total_amount:o.totalAmount,advance_required:o.advanceRequired,assigned_to:o.assignedTo,status:o.status,payment_status:o.paymentStatus,advance_paid:o.advancePaid?o.advanceRequired:0,balance_paid:o.balancePaid?Math.max(0,o.totalAmount-o.advanceRequired):0,created_at:o.createdAt,assigned_staff:o.assignedTo?map.get(o.assignedTo)??null:null,customer:map.get(o.customerId)??null,service_order_staff_notes:o.staffNotes??[]}))});}catch(e){console.error(e);return NextResponse.json({error:"Unable to load service orders."},{status:503});}}
+export async function PATCH(req:NextRequest){const actor=await authorize();if(!actor)return NextResponse.json({error:"Services management permission required."},{status:403});const parsed=schema.safeParse(await req.json().catch(()=>null));if(!parsed.success)return NextResponse.json({error:"Invalid service order update."},{status:400});const v=parsed.data;if(!mongoose.isValidObjectId(v.id)||v.assignedTo&& !mongoose.isValidObjectId(v.assignedTo))return NextResponse.json({error:"Invalid order or staff account."},{status:400});try{await connectDB();const current=await ServiceOrder.findById(v.id);if(!current)return NextResponse.json({error:"Order not found."},{status:404});if(v.status!==undefined)current.status=v.status;if(v.assignedTo!==undefined){if(!v.assignedTo)current.assignedTo=null;else{const staff=await User.findOne({_id:v.assignedTo,isActive:true,role:{$in:["admin","teacher","employee"]}}).select("_id").lean();if(!staff)return NextResponse.json({error:"Assigned account must be an active admin, teacher or employee."},{status:400});current.assignedTo=String(staff._id);}}
+ if(v.advancePaid!==undefined||v.balancePaid!==undefined){const advance=v.advancePaid??(current.advancePaid?current.advanceRequired:0),balance=v.balancePaid??(current.balancePaid?Math.max(0,current.totalAmount-current.advanceRequired):0);if(advance<0||balance<0||advance+balance>current.totalAmount)return NextResponse.json({error:"Payment amounts must be valid and cannot exceed the order total."},{status:400});current.advancePaid=advance>=current.advanceRequired;current.balancePaid=balance>=Math.max(0,current.totalAmount-current.advanceRequired);current.paymentStatus=advance+balance===0?"unpaid":advance+balance>=current.totalAmount?"paid":"partially_paid";}
+ if(v.note)current.staffNotes.push({staffId:actor.id,note:v.note,createdAt:new Date()});await current.save();
+ if(v.status!==undefined&&v.status!==current.status){try{if(mongoose.isValidObjectId(current.customerId))await Notification.create({userId:new mongoose.Types.ObjectId(current.customerId),title:"Service order updated",message:"Your "+current.serviceName+" order status is now "+v.status.replace(/_/g," ")+".",href:"/service-orders",category:"general"});}catch(e){console.error("Service order notification:",e);}}
+ return NextResponse.json({order:{...current.toObject(),_id:String(current._id),service_name:current.serviceName,customer_id:current.customerId,assigned_to:current.assignedTo,payment_status:current.paymentStatus,advance_paid:current.advancePaid?current.advanceRequired:0,balance_paid:current.balancePaid?Math.max(0,current.totalAmount-current.advanceRequired):0}});
+ }catch(e){console.error(e);return NextResponse.json({error:"Unable to update service order."},{status:503});}}
