@@ -15,7 +15,7 @@ export async function POST(req:NextRequest){
   await connectDB();const studentId=new mongoose.Types.ObjectId(profile.id);
   const payment=await Payment.findOne({razorpayOrderId:orderId,studentId});
   if(!payment)return NextResponse.json({error:"Payment order not found for your account."},{status:404});
-  if(payment.status==="paid")return NextResponse.json({success:true,alreadyProcessed:true});
+  if(payment.status==="paid"){await Enrollment.findOneAndUpdate({studentId,courseId:payment.courseId},{$set:{status:"active",source:"payment",enrolledAt:new Date(),completedAt:null}},{upsert:true,new:true,runValidators:true});return NextResponse.json({success:true,alreadyProcessed:true});}
   if(payment.status!=="created")return NextResponse.json({error:"This payment order cannot be verified."},{status:409});
   const expected=createHmac("sha256",secret).update(orderId+"|"+paymentId).digest();let supplied:Buffer;try{supplied=Buffer.from(signature,"hex");}catch{supplied=Buffer.alloc(0);}
   if(supplied.length!==expected.length||!timingSafeEqual(expected,supplied))return NextResponse.json({error:"Payment signature could not be verified."},{status:400});
