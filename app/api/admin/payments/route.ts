@@ -1,39 +1,8 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getCurrentProfile } from "@/lib/supabase/profile";
-import { getSupabaseAdmin } from "@/lib/supabase-auth";
-
-export async function GET(req: NextRequest) {
-  const p = await getCurrentProfile();
-  if (!p?.isActive || !(p.role === "admin" || p.permissions.includes("reports.read"))) {
-    return NextResponse.json({ error: "Reports permission required." }, { status: 403 });
-  }
-  try {
-    const params = req.nextUrl.searchParams;
-    const status = params.get("status") || "all";
-    const search = (params.get("q") || "").trim().slice(0, 120);
-    const admin = getSupabaseAdmin();
-    let query = admin.from("payments").select("*,profiles:student_id(id,full_name,email,phone),courses:course_id(id,title,slug)", { count: "exact" })
-      .order("created_at", { ascending: false }).limit(500);
-    if (["created","paid","failed","refunded"].includes(status)) query = query.eq("status", status);
-    if (search) {
-      const safe = search.replace(/[,%()]/g, " ").trim();
-      query = query.or("razorpay_order_id.ilike.%"+safe+"%,razorpay_payment_id.ilike.%"+safe+"%");
-    }
-    const { data, error, count } = await query;
-    if (error) throw error;
-    const rows = data ?? [];
-    const { data: allForStats, error: statsError } = await admin.from("payments").select("status,amount");
-    if (statsError) throw statsError;
-    const stats = { count: allForStats.length, paidCount: 0, paidAmount: 0, pendingCount: 0, failedCount: 0, refundedCount: 0 };
-    for (const row of allForStats) {
-      if (row.status === "paid") { stats.paidCount++; stats.paidAmount += Number(row.amount); }
-      if (row.status === "created") stats.pendingCount++;
-      if (row.status === "failed") stats.failedCount++;
-      if (row.status === "refunded") stats.refundedCount++;
-    }
-    return NextResponse.json({ payments: rows, total: count ?? rows.length, stats, limit: 500 });
-  } catch (error) {
-    console.error("Admin payments GET:", error);
-    return NextResponse.json({ error: "Unable to load payment reports." }, { status: 503 });
-  }
-}
+import {NextRequest,NextResponse} from "next/server";
+import mongoose from "mongoose";
+import {connectDB} from "@/lib/db";
+import {getCurrentProfile} from "@/lib/supabase/profile";
+import Payment from "@/models/Payment";
+import User from "@/models/User";
+import Course from "@/models/Course";
+export async function GET(req:NextRequest){const p=await getCurrentProfile();if(!p?.isActive||!(p.role==="admin"||p.permissions.includes("reports.read")))return NextResponse.json({error:"Reports permission required."},{status:403});try{await connectDB();const params=req.nextUrl.searchParams,status=params.get("status")||"all",search=(params.get("q")||"").trim().slice(0,120);const filter:any={};if(["created","paid","failed","refunded"].includes(status))filter.status=status;if(search)filter.$or=[{razorpayOrderId:{$regex:search.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),$options:"i"}},{razorpayPaymentId:{$regex:search.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),$options:"i"}}];const [rows,total,all]=await Promise.all([Payment.find(filter).sort({createdAt:-1}).limit(500).populate({path:"studentId",model:User,select:"name email phone"}).populate({path:"courseId",model:Course,select:"title slug"}).lean(),Payment.countDocuments(filter),Payment.find().select("status amount").lean()]);const stats={count:all.length,paidCount:0,paidAmount:0,pendingCount:0,failedCount:0,refundedCount:0};for(const x of all){if(x.status==="paid"){stats.paidCount++;stats.paidAmount+=Number(x.amount);}if(x.status==="created")stats.pendingCount++;if(x.status==="failed")stats.failedCount++;if(x.status==="refunded")stats.refundedCount++;}return NextResponse.json({payments:rows.map(x=>{const u=x.studentId as any,c=x.courseId as any;return {_id:String(x._id),id:String(x._id),student_id:u?{id:String(u._id),full_name:u.name,email:u.email,phone:u.phone}:null,courses:c?{id:String(c._id),title:c.title,slug:c.slug}:null,amount:x.amount,currency:x.currency,status:x.status,razorpay_order_id:x.razorpayOrderId,razorpay_payment_id:x.razorpayPaymentId,paid_at:x.paidAt,created_at:x.createdAt};}),total,stats,limit:500});}catch(e){console.error("MongoDB admin payments:",e);return NextResponse.json({error:"Unable to load payment reports."},{status:503});}}
