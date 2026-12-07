@@ -22,6 +22,7 @@ export default function DemoAdminTheme({children}:{children:ReactNode}){
   <style jsx global>{`
    [data-admin-demo-theme="dark"]{color-scheme:dark;background:#0b1220!important;color:#e7ecf5!important}
    [data-admin-demo-theme="dark"] main,
+   [data-admin-demo-theme="dark"] .admin-preview-metrics>div,
    [data-admin-demo-theme="dark"] .admin-dashboard-page,
    [data-admin-demo-theme="dark"] .admin-dashboard-shell{background:#0b1220!important;color:#e7ecf5!important}
    [data-admin-demo-theme="dark"] article,
@@ -57,6 +58,8 @@ export default function DemoAdminTheme({children}:{children:ReactNode}){
    [data-admin-demo-theme="dark"] dd,
    [data-admin-demo-theme="dark"] legend,
    [data-admin-demo-theme="dark"] summary{color:#e7ecf5!important}
+   [data-admin-demo-theme="dark"] .admin-preview-metrics>div>b{color:#f1f5fb!important}
+   [data-admin-demo-theme="dark"] .admin-preview-metrics>div>p{color:#cbd5e1!important}
    [data-admin-demo-theme="dark"] p,
    [data-admin-demo-theme="dark"] small,
    [data-admin-demo-theme="dark"] .muted,
