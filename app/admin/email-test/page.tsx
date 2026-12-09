@@ -1,0 +1,7 @@
+"use client";
+import { useState } from "react";
+export default function AdminEmailTestPage() {
+  const [busy,setBusy]=useState(false); const [message,setMessage]=useState(""); const [error,setError]=useState("");
+  async function testEmail(){setBusy(true);setMessage("");setError("");try{const response=await fetch("/api/admin/email-test",{method:"POST",cache:"no-store"});const data=await response.json();if(!response.ok)throw new Error(data.error||"SMTP test failed.");setMessage(data.message||"Test email sent. Check your inbox and spam folder.");}catch(e){setError(e instanceof Error?e.message:"Unable to send test email.");}finally{setBusy(false)}}
+  return <main className="section"><div className="container" style={{maxWidth:760}}><a href="/admin">← Admin dashboard</a><section className="card" style={{padding:28,marginTop:20}}><span className="tag">ADMIN TOOLS</span><h1>Test email delivery</h1><p className="muted">Send a test message through the Hostinger SMTP configuration to the email address on your signed-in administrator account.</p><button className="btn primary" onClick={testEmail} disabled={busy}>{busy?"Sending test…":"Send test email"}</button>{message&&<p role="status" style={{marginTop:18,color:"#067647"}}>{message}</p>}{error&&<p role="alert" style={{marginTop:18,color:"#b42318"}}>{error}</p>}<p className="muted" style={{marginTop:18,fontSize:13}}>A successful response means the SMTP server accepted the message. It does not guarantee inbox placement; also check Spam/Junk.</p></section></div></main>;
+}
