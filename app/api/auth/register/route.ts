@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
       isEmailVerified: false, emailVerificationTokenHash: createHash("sha256").update(token).digest("hex"),
       emailVerificationExpires: new Date(Date.now() + 24 * 60 * 60 * 1000),
     });
-    const verifyUrl = appUrl("/verify-email?token=" + token);
+    const verifyUrl = appUrl("/api/auth/verify-email?token=" + token);
     await sendCosmoEmail({ to: user.email, name: user.name, subject: "Verify your CosmoCareer email", heading: "Confirm your email address", message: "Please verify your email address within 24 hours to activate your CosmoCareer account.", actionUrl: verifyUrl, actionLabel: "Verify email" });
     await notifyAdmins({ subject: "New CosmoCareer student registration", heading: "New student registration", message: user.name + " registered with " + user.email, actionPath: "/admin" });
     return NextResponse.json({ success: true, requiresEmailConfirmation: true, message: "Your account has been created. Check your email for a verification link. The link expires in 24 hours." }, { status: 201 });
