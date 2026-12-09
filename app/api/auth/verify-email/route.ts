@@ -11,12 +11,12 @@ export async function GET(req: NextRequest) {
     if (!/^[a-f0-9]{64}$/i.test(token)) return NextResponse.redirect(new URL("/login?verified=invalid", req.url));
     await connectDB();
     const hash = createHash("sha256").update(token).digest("hex");
-    const user = await User.findOne({ emailVerificationTokenHash: hash, emailVerificationExpires: { $gt: new Date() } });
+    const user = await User.findOneAndUpdate(
+      { emailVerificationTokenHash: hash, emailVerificationExpires: { $gt: new Date() }, isEmailVerified: false },
+      { $set: { isEmailVerified: true }, $unset: { emailVerificationTokenHash: 1, emailVerificationExpires: 1 } },
+      { new: true },
+    ).select("name email");
     if (!user) return NextResponse.redirect(new URL("/login?verified=invalid", req.url));
-    user.isEmailVerified = true;
-    user.emailVerificationTokenHash = undefined;
-    user.emailVerificationExpires = undefined;
-    await user.save();
     try { await sendCosmoEmail({ to: user.email, name: user.name, subject: "Welcome to CosmoCareer", heading: "Your email is verified", message: "Your account is now active. Sign in to explore courses and start learning.", actionUrl: new URL("/login", req.url).toString(), actionLabel: "Sign in" }); } catch (emailError) { console.error("Welcome email failed after verification:", emailError); }
     return NextResponse.redirect(new URL("/login?verified=success", req.url));
   } catch (error) {
