@@ -16,6 +16,7 @@ export async function POST(req: NextRequest) {
     if (!user || !user.isActive || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
       return NextResponse.json({ error: "Email or password is incorrect." }, { status: 401 });
     }
+    if (user.isEmailVerified === false) return NextResponse.json({ error: "Please verify your email before signing in. Check your inbox for the verification link." }, { status: 403, headers: { "Cache-Control": "no-store" } });
     const token = await createSession({ userId: String(user._id), role: user.role, email: user.email });
     const response = NextResponse.json({ user: { id: String(user._id), name: user.name, email: user.email, role: user.role, preferredLanguage: user.preferredLanguage, permissions: user.permissions } });
     response.cookies.set(SESSION_COOKIE, token, { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax", path: "/", maxAge: 60 * 60 * 24 * 7 });
