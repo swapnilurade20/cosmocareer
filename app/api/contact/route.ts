@@ -1,5 +1,6 @@
 import {NextRequest,NextResponse} from "next/server";
-import nodemailer from "nodemailer";
+import { sendEmail, escapeEmailHtml } from "@/lib/email";
+import { notifyAdmins } from "@/lib/notify";
 
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
@@ -11,7 +12,6 @@ const courses=new Set(["Video Editing","Content Creation","AI Video Creation","C
 const emailPattern=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 function json(message:string,status:number){return NextResponse.json({message},{status,headers:{"Cache-Control":"no-store"}})}
-function escapeHtml(value:string){return value.replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char] as string))}
 function rateLimited(ip:string){
  const now=Date.now();
  for(const [key,value] of requests){if(value.resetAt<=now)requests.delete(key)}
@@ -38,22 +38,15 @@ export async function POST(request:NextRequest){
   if(name.length<2||name.length>100||!emailPattern.test(email)||email.length>254||!courses.has(course)||message.length<5||message.length>3000||phone.length>30){
    return json("Please check your details and try again. The message must be between 5 and 3,000 characters.",400);
   }
-  const host=process.env.SMTP_HOST;
-  const user=process.env.SMTP_USER;
-  const pass=process.env.SMTP_PASS;
-  const to=process.env.CONTACT_TO_EMAIL;
-  const from=process.env.SMTP_FROM_EMAIL||user;
-  const port=Number(process.env.SMTP_PORT||465);
-  if(!host||!user||!pass||!to||!from)return json("We couldn't send your enquiry right now. Please try again or email us directly.",503);
-  const transporter=nodemailer.createTransport({host,port,secure:process.env.SMTP_SECURE?process.env.SMTP_SECURE==="true":port===465,auth:{user,pass}});
-  const safeName=escapeHtml(name),safeEmail=escapeHtml(email),safePhone=escapeHtml(phone||"Not provided"),safeCourse=escapeHtml(course),safeMessage=escapeHtml(message).replace(/\r?\n/g,"<br>");
-  await transporter.sendMail({
-   from,to,
+  const safeName=escapeEmailHtml(name),safeEmail=escapeEmailHtml(email),safePhone=escapeEmailHtml(phone||"Not provided"),safeCourse=escapeEmailHtml(course),safeMessage=escapeEmailHtml(message).replace(/\r?\n/g,"<br>");
+  await sendEmail({
+   to:process.env.CONTACT_TO_EMAIL||process.env.SMTP_USER||"",
    replyTo:email,
    subject:"New course enquiry from "+name.replace(/[\r\n]/g," ").slice(0,100),
-   text:"New Growmorex enquiry\n\nName: "+name+"\nEmail: "+email+"\nPhone: "+(phone||"Not provided")+"\nCourse: "+course+"\n\nMessage:\n"+message,
-   html:`<h2>New Growmorex enquiry</h2><p><strong>Name:</strong> ${safeName}</p><p><strong>Email:</strong> ${safeEmail}</p><p><strong>Phone:</strong> ${safePhone}</p><p><strong>Course:</strong> ${safeCourse}</p><p><strong>Message:</strong><br>${safeMessage}</p>`
+   text:"New CosmoCareer enquiry\n\nName: "+name+"\nEmail: "+email+"\nPhone: "+(phone||"Not provided")+"\nCourse: "+course+"\n\nMessage:\n"+message,
+   html:"<h2>New CosmoCareer enquiry</h2><p><strong>Name:</strong> "+safeName+"</p><p><strong>Email:</strong> "+safeEmail+"</p><p><strong>Phone:</strong> "+safePhone+"</p><p><strong>Course:</strong> "+safeCourse+"</p><p><strong>Message:</strong><br>"+safeMessage+"</p>"
   });
+  await notifyAdmins({subject:"New CosmoCareer enquiry",heading:"New contact form enquiry",message:"From: "+name+" ("+email+")\nCourse: "+course+"\nPhone: "+(phone||"Not provided")+"\n\n"+message,actionPath:"/admin"});
   return json("Thanks, your enquiry has been sent. We'll get back to you soon.",200);
  }catch(error){
   console.error("Contact form submission failed:",error);
