@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
     user.emailVerificationTokenHash = undefined;
     user.emailVerificationExpires = undefined;
     await user.save();
-    await sendCosmoEmail({ to: user.email, name: user.name, subject: "Welcome to CosmoCareer", heading: "Your email is verified", message: "Your account is now active. Sign in to explore courses and start learning.", actionUrl: new URL("/login", req.url).toString(), actionLabel: "Sign in" });
+    try { await sendCosmoEmail({ to: user.email, name: user.name, subject: "Welcome to CosmoCareer", heading: "Your email is verified", message: "Your account is now active. Sign in to explore courses and start learning.", actionUrl: new URL("/login", req.url).toString(), actionLabel: "Sign in" }); } catch (emailError) { console.error("Welcome email failed after verification:", emailError); }
     return NextResponse.redirect(new URL("/login?verified=success", req.url));
   } catch (error) {
     console.error("Email verification failed:", error);
