@@ -55,6 +55,7 @@ export default function LoginPage() {
               <button type="button" onClick={() => setShowPassword(v => !v)} style={{ position: "absolute", right: 10, top: 9, border: 0, background: "transparent", color: "#6254d9", padding: 6, cursor: "pointer", fontWeight: 700 }}>{showPassword ? "Hide" : "Show"}</button>
             </div>
           </label>
+          <p style={{ margin: "-6px 0 0", textAlign: "right" }}><a href="/forgot-password" style={{ color: "#5145cd", fontWeight: 700 }}>Forgot password?</a></p>
           {error && <p role="alert" style={{ margin: 0, padding: 12, borderRadius: 10, background: "#fff1f0", color: "#b42318" }}>{error}</p>}
           <button disabled={busy} className="btn primary" style={{ width: "100%", minHeight: 48, opacity: busy ? .7 : 1 }}>{busy ? "Signing you in…" : "Sign in"}</button>
         </form>
