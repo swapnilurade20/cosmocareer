@@ -10,6 +10,8 @@ import LessonProgress from "@/models/LessonProgress";
 import Quiz from "@/models/Quiz";
 import QuizAttempt from "@/models/QuizAttempt";
 import Certificate from "@/models/Certificate";
+import User from "@/models/User";
+import { sendCosmoEmail } from "@/lib/email";
 export async function POST(req:NextRequest){
  try{
   const profile=await getCurrentProfile();if(!profile)return NextResponse.json({error:"Please sign in."},{status:401});
@@ -30,6 +32,8 @@ export async function POST(req:NextRequest){
   if(quizzes.length){const passed=await QuizAttempt.find({studentId,quizId:{$in:quizzes.map(q=>q._id)},passed:true}).distinct("quizId");const passedSet=new Set(passed.map(String));const missing=quizzes.filter(q=>!passedSet.has(String(q._id)));if(missing.length)return NextResponse.json({error:"Pass all published course quizzes before requesting your certificate.",pendingQuizzes:missing.length},{status:409});}
   let certificate=await Certificate.findOne({studentId,courseId:courseObjectId}).lean();
   if(!certificate){const certificateNumber="CC-"+Date.now().toString(36).toUpperCase()+"-"+randomBytes(3).toString("hex").toUpperCase();const verificationCode=randomBytes(24).toString("hex");certificate=await Certificate.findOneAndUpdate({studentId,courseId:courseObjectId},{$setOnInsert:{studentId,courseId:courseObjectId,certificateNumber,verificationCode,status:"valid",issuedAt:new Date()}},{upsert:true,new:true}).lean();}
-  return NextResponse.json({certificate:{certificateNumber:certificate.certificateNumber,issuedAt:certificate.issuedAt,status:certificate.status,verificationUrl:new URL("/verify-certificate/"+certificate.verificationCode,req.nextUrl.origin).toString()}},{status:201});
+  const verificationUrl=new URL("/verify-certificate/"+certificate.verificationCode,req.nextUrl.origin).toString();
+  try { const student=await User.findById(studentId).select("name email").lean(); if(student?.email) await sendCosmoEmail({to:student.email,name:student.name,subject:"Your CosmoCareer certificate is ready",heading:"Congratulations on completing your course!",message:"Your certificate "+certificate.certificateNumber+" has been issued for "+course.title+". You can share its verification link.",actionUrl:verificationUrl,actionLabel:"Verify certificate"}); } catch(emailError) { console.error("Certificate email failed:",emailError); }
+  return NextResponse.json({certificate:{certificateNumber:certificate.certificateNumber,issuedAt:certificate.issuedAt,status:certificate.status,verificationUrl}},{status:201});
  }catch(error){console.error("MongoDB certificate issue:",error);return NextResponse.json({error:"Unable to issue certificate right now."},{status:503});}
 }
