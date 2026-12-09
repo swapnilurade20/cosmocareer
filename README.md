@@ -44,7 +44,7 @@ A career development and practical learning platform, with a second division for
 ## Important implementation status
 This is a development foundation, not a production-ready LMS. Assignment and quiz schemas are present, but submission, grading and quiz-attempt APIs/UI are not yet implemented. The video player currently supports direct video URLs; managed video hosting, signed playback, captions and adaptive streaming are not connected. Progress is saved on video time updates (approximately every 10 seconds); validate browser/device behaviour before launch.
 
-Email verification, password reset, rate limiting, staff invitation and scoped permission enforcement, automated tests, build verification, audit review and production security review are still required. Secure payment processing and a bilingual CMS remain future work. Digital service order intake and CRM are implemented as described below. Do not accept live payments until server-side order creation, signature and webhook verification, refunds and reconciliation are implemented and tested.
+Rate limiting, staff invitation and scoped permission enforcement, automated tests, build verification, audit review and production security review are still required. Secure payment processing and a bilingual CMS remain future work. Digital service order intake and CRM are implemented as described below. Do not accept live payments until server-side order creation, signature and webhook verification, refunds and reconciliation are implemented and tested.
 
 ## LMS assessments and operations milestone
 - Quiz authoring API and admin builder with multiple-choice questions, pass marks and attempt limits.
@@ -112,11 +112,14 @@ Email verification, password reset, rate limiting, staff invitation and scoped p
 - MongoDB notification records are private to the receiving account.
 - Students receive an in-app notification when a placement application is submitted.
 - Students receive an in-app notification when an employer changes their application stage.
-- Email delivery uses the Resend API when `RESEND_API_KEY` and `RESEND_FROM_EMAIL` are configured; in-app notifications continue when email is not configured.
+- All outbound transactional email uses the shared Hostinger SMTP service in `lib/email.ts`; in-app notifications continue even if email delivery fails.
 - Set `NEXT_PUBLIC_APP_URL` to the deployed site URL so email links point to the correct website.
 - Email delivery failures are logged and do not block application submission or employer updates.
 - WhatsApp delivery via MSG91 is not yet connected; the existing MSG91 key alone is insufficient without approved WhatsApp sender/template configuration and verified recipient consent.
-- Configure and verify the sending domain in Resend before enabling production email. Add rate limits, delivery logs, unsubscribe/preferences and end-to-end tests before launch.
+- New student registrations require email verification; verification links expire after 24 hours. Password-reset links expire after 30 minutes and are single-use.
+- Registration, admin staff provisioning, contact enquiries, verified course payments, free course enrolments, course notifications and newly issued certificates use Hostinger SMTP.
+- An administrator can send a delivery test to their own account with `POST /api/admin/email-test` while signed in.
+- Configure `NEXT_PUBLIC_APP_URL` to the production HTTPS URL. Verify Hostinger mailbox sending limits, SPF, DKIM and DMARC DNS records, then test inbox and spam placement. Delivery still requires a live SMTP test and production end-to-end testing.
 
 
 ## Digital services CRM milestone
