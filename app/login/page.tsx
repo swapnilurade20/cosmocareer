@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 
 const fieldStyle = { width: "100%", padding: "14px 15px", border: "1px solid #d0d5dd", borderRadius: 12, background: "#fff", color: "#101828", fontSize: 15 };
@@ -9,6 +9,8 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [verificationNotice, setVerificationNotice] = useState("");
+  useEffect(() => { const status = new URLSearchParams(window.location.search).get("verified"); if (status === "success") setVerificationNotice("Email verified successfully. You can now sign in."); else if (status === "invalid") setVerificationNotice("That verification link is invalid or expired. Return to sign up to request a new one."); else if (status === "error") setVerificationNotice("We could not complete verification. Please try again or contact support."); }, []);
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const router = useRouter();
@@ -46,6 +48,7 @@ export default function LoginPage() {
       <section className="card auth-card" style={{ padding: "clamp(24px,5vw,40px)", border: "1px solid #eaecf5", boxShadow: "0 18px 55px rgba(16,24,40,.08)", borderRadius: 22 }}>
         <a href="/" style={{ textDecoration: "none", fontWeight: 900, fontSize: 20, color: "#344054" }}>Cosmo<span style={{ color: "#6254d9" }}>Career</span></a>
         <div style={{ marginTop: 28 }}><span className="tag">WELCOME BACK</span><h1 style={{ fontSize: 32, margin: "12px 0 8px" }}>Sign in to your account</h1><p className="muted">Continue learning, manage your courses and access your workspace.</p></div>
+        {verificationNotice && <p role="status" style={{ marginTop: 18, padding: 12, borderRadius: 10, background: "#ecfdf3", color: "#067647" }}>{verificationNotice}</p>}
         <form onSubmit={submit} style={{ display: "grid", gap: 17, marginTop: 26 }}>
           <label style={{ display: "grid", gap: 7, fontWeight: 700 }}>Email address
             <input type="email" autoComplete="username" required maxLength={254} value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" style={fieldStyle}/>
