@@ -6,6 +6,7 @@ import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { appUrl, sendCosmoEmail } from "@/lib/email";
 import { notifyAdmins } from "@/lib/notify";
+import { isRateLimited, requestIp } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 const schema = z.object({
@@ -17,6 +18,7 @@ const schema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  if (isRateLimited("register:" + requestIp(req), 5, 15 * 60 * 1000)) return NextResponse.json({ error: "Too many registration attempts. Please wait and try again." }, { status: 429 });
   try {
     const parsed = schema.safeParse(await req.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: "Check your details. Password must be at least 10 characters." }, { status: 400 });
