@@ -4,10 +4,12 @@ import { z } from "zod";
 import { connectDB } from "@/lib/db";
 import User from "@/models/User";
 import { appUrl, sendCosmoEmail } from "@/lib/email";
+import { isRateLimited, requestIp } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 const schema = z.object({ email: z.string().trim().email().max(254) });
 export async function POST(req: NextRequest) {
+  if (isRateLimited("forgot:" + requestIp(req), 5, 15 * 60 * 1000)) return NextResponse.json({ error: "Too many requests. Please wait and try again." }, { status: 429 });
   const generic = { success: true, message: "If an account exists for that email, a password-reset link will be sent." };
   try {
     const parsed = schema.safeParse(await req.json().catch(() => null));
