@@ -17,7 +17,7 @@ export async function POST(req:NextRequest){
   const profile=await getCurrentProfile();if(!profile)return NextResponse.json({error:"Please sign in."},{status:401});
   const body=await req.json().catch(()=>({}));const courseId=typeof body.courseId==="string"?body.courseId:"";
   if(!mongoose.isValidObjectId(courseId)||!mongoose.isValidObjectId(profile.id))return NextResponse.json({error:"Valid courseId required."},{status:400});
-  await connectDB();const course=await Course.findOne({_id:courseId,isPublished:true}).select("_id").lean();
+  await connectDB();const course=await Course.findOne({_id:courseId,isPublished:true}).select("_id title").lean();
   const studentId=new mongoose.Types.ObjectId(profile.id),courseObjectId=new mongoose.Types.ObjectId(courseId);
   const enrollment=course?await Enrollment.findOne({studentId,courseId:courseObjectId,status:"active"}).select("_id").lean():null;
   if(!course||!enrollment)return NextResponse.json({error:"Active course enrolment required."},{status:403});
