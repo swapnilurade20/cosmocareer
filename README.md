@@ -128,7 +128,7 @@ Rate limiting, staff invitation and scoped permission enforcement, automated tes
 - Signed-in customers can submit a project brief, contact phone, preferred deadline and reference URLs.
 - Customer order history at `/service-orders` is scoped to the signed-in account and excludes internal staff notes and payment reconciliation values.
 - Admin/staff CRM at `/admin/service-orders` supports the order pipeline, team assignment, internal notes and payment reconciliation records.
-- Order status updates create in-app notifications and optional Resend email notifications.
+- Order status updates create in-app notifications; email delivery uses the shared Hostinger SMTP service.
 - Service-management APIs require the `services.manage` permission; admin role is allowed.
 
 ## Digital services payment and launch safeguards
