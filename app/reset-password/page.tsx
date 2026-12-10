@@ -1,0 +1,9 @@
+"use client";
+import { FormEvent, useState } from "react";
+import { useEffect } from "react";
+export default function ResetPasswordPage() {
+  const [token,setToken]=useState(""); const [password,setPassword]=useState(""); const [message,setMessage]=useState(""); const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+  useEffect(()=>{setToken(new URLSearchParams(window.location.search).get("token")||"");},[]);
+  async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();setBusy(true);setError("");setMessage("");try{const r=await fetch("/api/auth/reset-password",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,password}),cache:"no-store"});const d=await r.json();if(!r.ok)throw new Error(d.error||"Reset failed");setMessage(d.message);setPassword("");}catch(e){setError(e instanceof Error?e.message:"Unable to reset password.");}finally{setBusy(false)}}
+  return <main className="section auth-page" style={{minHeight:"70vh",display:"grid",placeItems:"center"}}><section className="card" style={{maxWidth:480,width:"100%",padding:32}}><h1>Set a new password</h1><p className="muted">Choose a password with at least 10 characters. Reset links expire after 30 minutes.</p>{!token?<p role="alert">Reset token is missing. Request a new link.</p>:<form onSubmit={submit} style={{display:"grid",gap:14}}><input type="password" required minLength={10} maxLength={72} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder="New password" style={{padding:13,border:"1px solid #d0d5dd",borderRadius:10}}/>{error&&<p role="alert">{error}</p>}{message&&<p role="status">{message} <a href="/login">Sign in</a></p>}<button className="btn primary" disabled={busy}>{busy?"Updating…":"Update password"}</button></form>}<p><a href="/login">Back to sign in</a></p></section></main>;
+}

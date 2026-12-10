@@ -91,7 +91,7 @@ export default function CourseLearningPage(){
      setEnrolled(true);setError("");await load();
     }catch(e){setError(e instanceof Error?e.message:"Payment confirmation is pending. Contact support before paying again.");}
    },modal:{ondismiss:()=>setCheckoutBusy(false)}});
-   checkout.on("payment.failed",(response:any)=>setError(response?.error?.description||"Payment failed. Please try again."));
+   checkout.on("payment.failed",async(response:any)=>{const meta=response?.error?.metadata||{};if(meta.order_id&&meta.payment_id){try{await fetch("/api/payments/course-failed",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({orderId:meta.order_id,paymentId:meta.payment_id})});}catch(e){console.error("Could not report payment failure:",e);}}setError(response?.error?.description||"Payment failed. Please try again.");});
    checkout.open();
   }catch(e){setError(e instanceof Error?e.message:"Unable to open checkout.");}
   finally{setCheckoutBusy(false);}

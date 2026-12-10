@@ -5,6 +5,8 @@ import {getCurrentProfile} from "@/lib/supabase/profile";
 import Enrollment from "@/models/Enrollment";
 import Course from "@/models/Course";
 import LessonProgress from "@/models/LessonProgress";
+import User from "@/models/User";
+import { sendCosmoEmail } from "@/lib/email";
 export async function GET(){
  try{
   const profile=await getCurrentProfile();if(!profile)return NextResponse.json({error:"Please sign in."},{status:401});
@@ -32,6 +34,7 @@ export async function POST(req:NextRequest){
   const existing=await Enrollment.findOne({studentId,courseId:courseObjectId});
   if(existing?.status==="active")return NextResponse.json({error:"You are already enrolled in this course."},{status:409});
   const enrollment=await Enrollment.findOneAndUpdate({studentId,courseId:courseObjectId},{$set:{status:"active",source:"free",enrolledAt:new Date(),completedAt:null}},{upsert:true,new:true,runValidators:true});
+  try { const [student,courseDetails]=await Promise.all([User.findById(studentId).select("name email").lean(),Course.findById(courseObjectId).select("title").lean()]); if(student?.email) await sendCosmoEmail({to:student.email,name:student.name,subject:"Your free course is ready",heading:"Enrolment confirmed",message:"You are enrolled in "+(courseDetails?.title||"your course")+". Start learning from your dashboard.",actionUrl:new URL("/dashboard",req.nextUrl.origin).toString(),actionLabel:"Start learning"}); } catch(emailError) { console.error("Free enrolment email failed:",emailError); }
   return NextResponse.json({enrollment:{_id:String(enrollment?._id),studentId:String(studentId),courseId:String(courseObjectId),status:enrollment?.status,source:enrollment?.source}},{status:201});
  }catch(error){console.error("MongoDB enrolment POST:",error);return NextResponse.json({error:"Unable to enrol you right now."},{status:503});}
 }
